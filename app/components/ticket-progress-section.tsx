@@ -18,12 +18,8 @@ import {
 
 const COPY = {
   de: {
-    title: "Ticket-Kontingent",
+    title: "Ticketphasen",
     subtitle: "Die Plätze für the Mountaincamp 2027 sind limitiert.",
-    sold: "vergeben",
-    of: "von",
-    tickets: "Tickets",
-    remaining: (n: number) => `${n} Plätze übrig`,
     liveBadge: "Jetzt aktiv",
     ended: "Verkauf beendet",
     from: "Ab",
@@ -36,12 +32,8 @@ const COPY = {
     s: "Sek",
   },
   en: {
-    title: "Ticket allocation",
+    title: "Ticket phases",
     subtitle: "Spots for the Mountaincamp 2027 are limited.",
-    sold: "claimed",
-    of: "of",
-    tickets: "tickets",
-    remaining: (n: number) => `${n} spots left`,
     liveBadge: "Live now",
     ended: "Sale ended",
     from: "From",
@@ -54,13 +46,6 @@ const COPY = {
     s: "s",
   },
 } as const
-
-function barColor(ratio: number) {
-  if (ratio >= 0.9) return "bg-red-500"
-  if (ratio >= 0.6) return "bg-yellow-500"
-  return "bg-primary"
-}
-
 
 function formatStart(iso: string, language: "de" | "en") {
   return new Intl.DateTimeFormat(language === "de" ? "de-AT" : "en-GB", {
@@ -168,12 +153,7 @@ function PhaseCard({ phase, index, now }: { phase: SalePhaseConfig; index: numbe
 export default function TicketProgressSection() {
   const { language } = useLanguage()
   const c = copy(language, "start.ticket-progress-section", COPY)
-  const { tickets, phases } = useSiteConfig()
-  const TICKETS_SOLD = tickets.sold
-  const TOTAL_TICKETS = tickets.total
-
-  const ratio = TOTAL_TICKETS ? Math.min(1, TICKETS_SOLD / TOTAL_TICKETS) : 0
-  const remaining = Math.max(0, TOTAL_TICKETS - TICKETS_SOLD)
+  const { phases } = useSiteConfig()
 
   // null bis zum Mount, damit Server- und Client-Render identisch sind
   const [now, setNow] = useState<number | null>(null)
@@ -198,31 +178,6 @@ export default function TicketProgressSection() {
             {c.title}
           </h2>
           <p className="text-balance text-gray-600">{c.subtitle}</p>
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.1 }}
-          className="mx-auto mb-10 max-w-6xl"
-        >
-          <div className="mb-2 flex items-baseline justify-between gap-4">
-            <span className="text-sm font-semibold uppercase tracking-wide text-gray-500">
-              {TICKETS_SOLD} {c.of} {TOTAL_TICKETS} {c.tickets} {c.sold}
-            </span>
-            <span className="text-sm font-semibold text-gray-500">{c.remaining(remaining)}</span>
-          </div>
-
-          <div className="h-3 w-full bg-gray-100">
-            <motion.div
-              className={`h-3 ${barColor(ratio)}`}
-              initial={{ width: 0 }}
-              whileInView={{ width: `${ratio * 100}%` }}
-              viewport={{ once: true }}
-              transition={{ duration: 1, ease: "easeOut" }}
-            />
-          </div>
         </motion.div>
 
         <div className="mx-auto grid max-w-6xl gap-4 md:grid-cols-2 lg:grid-cols-4">

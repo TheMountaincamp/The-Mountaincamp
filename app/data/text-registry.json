@@ -1937,8 +1937,8 @@
   "page": "start",
   "section": "Ticketphasen",
   "order": 14,
-  "de": "Ticket-Kontingent",
-  "en": "Ticket allocation"
+  "de": "Ticketphasen",
+  "en": "Ticket phases"
  },
  {
   "key": "start.ticket-progress-section.subtitle",
@@ -1947,30 +1947,6 @@
   "order": 14,
   "de": "Die Plätze für the Mountaincamp 2027 sind limitiert.",
   "en": "Spots for the Mountaincamp 2027 are limited."
- },
- {
-  "key": "start.ticket-progress-section.sold",
-  "page": "start",
-  "section": "Ticketphasen",
-  "order": 14,
-  "de": "vergeben",
-  "en": "claimed"
- },
- {
-  "key": "start.ticket-progress-section.of",
-  "page": "start",
-  "section": "Ticketphasen",
-  "order": 14,
-  "de": "von",
-  "en": "of"
- },
- {
-  "key": "start.ticket-progress-section.tickets",
-  "page": "start",
-  "section": "Ticketphasen",
-  "order": 14,
-  "de": "Tickets",
-  "en": "tickets"
  },
  {
   "key": "start.ticket-progress-section.liveBadge",
