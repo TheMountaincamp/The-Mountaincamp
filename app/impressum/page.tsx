@@ -25,7 +25,7 @@ export default function ImpressumPage() {
             </p>
 
             <h2 className="text-xl font-bold mt-8 mb-4">Kontakt</h2>
-            <p>E-Mail: themountaincampde@gmail.com</p>
+            <p>E-Mail: hello@themountaincamp.de</p>
 
             <h2 className="text-xl font-bold mt-8 mb-4">Datenschutz</h2>
             <p>

@@ -60,8 +60,8 @@ export default function TicketsPage() {
             {tx(lang, "tickets.buchungsseite-in-neuem-tab-oeffnen", "Buchungsseite in neuem Tab öffnen", "Open the booking page in a new tab")}
           </a>
           {tx(lang, "tickets.oder-schreib-uns-an", " oder schreib uns an ", " or email us at ")}
-          <a href="mailto:themountaincampde@gmail.com" className="underline">
-            themountaincampde@gmail.com
+          <a href="mailto:hello@themountaincamp.de" className="underline">
+            hello@themountaincamp.de
           </a>
         </p>
       </div>

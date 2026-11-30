@@ -146,9 +146,9 @@ export default function DatenschutzPage() {
               49685 Höltinghausen
               <br />
               <br />
-              themountaincampde@gmail.com
+              hello@themountaincamp.de
             </p>
-            <p>Bei allen Fragen zum Thema Datenschutz können Sie uns unter themountaincampde@gmail.com erreichen.</p>
+            <p>Bei allen Fragen zum Thema Datenschutz können Sie uns unter hello@themountaincamp.de erreichen.</p>
 
             <h2 className="text-xl font-bold mt-8 mb-4 text-white">3. Grundsätze der Datenverarbeitung</h2>
             <p>
@@ -273,7 +273,7 @@ export default function DatenschutzPage() {
             <p>
               Als Nutzer haben Sie jederzeit die Möglichkeit, die Registrierung aufzulösen. Die über Sie gespeicherten
               Daten können Sie jederzeit abändern lassen. Dazu verwenden Sie bitte den Link in den Mails oder
-              kontaktieren uns unter themountaincampde@gmail.com
+              kontaktieren uns unter hello@themountaincamp.de
             </p>
             <p>
               Falls die verarbeiteten Daten jedoch zur Erfüllung eines Vertrages oder zur Durchführung vorvertraglicher

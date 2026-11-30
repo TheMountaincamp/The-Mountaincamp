@@ -27,7 +27,7 @@ export default function GiveawayTermsPage() {
                 <h2 className="font-semibold">1. Veranstalter</h2>
                 <p>
                   Veranstalter ist Jonas Westbrock, the Mountaincamp, Im Schulgarten 28, 49685 Höltinghausen,
-                  Deutschland. Kontakt: themountaincampde@gmail.com.
+                  Deutschland. Kontakt: hello@themountaincamp.de.
                 </p>
               </section>
 
@@ -141,7 +141,7 @@ export default function GiveawayTermsPage() {
                 <h3 className="font-semibold">1. Organiser</h3>
                 <p>
                   The giveaway is run by Jonas Westbrock, the Mountaincamp, Im Schulgarten 28, 49685 Höltinghausen,
-                  Germany. Contact: themountaincampde@gmail.com.
+                  Germany. Contact: hello@themountaincamp.de.
                 </p>
               </section>
 

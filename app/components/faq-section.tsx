@@ -109,10 +109,10 @@ export default function FAQSection() {
         >
           <p className="text-gray-600 mb-4">{tx(language, "start.noch-fragen", "Noch Fragen?", "Still have questions?")}</p>
           <a
-            href="mailto:themountaincampde@gmail.com"
+            href="mailto:hello@themountaincamp.de"
             className="text-primary hover:text-primary/80 font-semibold transition-colors"
           >
-            themountaincampde@gmail.com
+            hello@themountaincamp.de
           </a>
         </motion.div>
       </div>
