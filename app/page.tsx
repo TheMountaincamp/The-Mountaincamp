@@ -66,7 +66,7 @@ const organization = {
   sameAs: SAME_AS,
   contactPoint: {
     "@type": "ContactPoint",
-    email: "themountaincampde@gmail.com",
+    email: "hello@themountaincamp.de",
     contactType: "customer service",
     availableLanguage: ["German", "English"],
   },

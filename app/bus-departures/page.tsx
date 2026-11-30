@@ -255,10 +255,10 @@ export default function BusDeparturesPage() {
             </p>
             <div className="flex flex-col justify-center gap-4 sm:flex-row">
               <a
-                href="mailto:themountaincampde@gmail.com"
+                href="mailto:hello@themountaincamp.de"
                 className="bg-primary px-6 py-3 text-white transition-colors hover:bg-primary-dark"
               >
-                themountaincampde@gmail.com
+                hello@themountaincamp.de
               </a>
             </div>
           </motion.div>

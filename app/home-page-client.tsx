@@ -1301,8 +1301,8 @@ export default function HomePageClient() {
 
               <div className="flex flex-col gap-3">
                 <h4 className="footer-heading text-white">{t("contact")}</h4>
-                <a href="mailto:themountaincampde@gmail.com" className="footer-link">
-                  themountaincampde@gmail.com
+                <a href="mailto:hello@themountaincamp.de" className="footer-link">
+                  hello@themountaincamp.de
                 </a>
               </div>
 
