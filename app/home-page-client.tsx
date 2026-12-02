@@ -30,7 +30,6 @@ import LanguageSwitcher from "@/app/components/language-switcher"
 import NotifySignupForm from "@/app/components/notify-signup-form"
 import EarlyBirdBanner from "@/app/components/early-bird-banner"
 import TicketProgressSection from "@/app/components/ticket-progress-section"
-import TicketPrompt from "@/app/components/ticket-prompt"
 import ImageWithFallback from "@/app/components/image-with-fallback"
 import ImagePreloader from "@/app/components/image-preloader"
 import Marquee from "@/app/components/marquee"
@@ -510,7 +509,6 @@ export default function HomePageClient() {
       <ImagePreloader imageSources={SECTION_IMAGES} onComplete={() => { }} />
 
       <EarlyBirdBanner onHeightChange={setBannerHeight} />
-      <TicketPrompt />
 
 
 
