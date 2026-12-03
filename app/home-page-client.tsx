@@ -570,7 +570,7 @@ export default function HomePageClient() {
           </Link>
 
           <nav className="flex items-center justify-end gap-4 lg:gap-6">
-            <Link href="/trainingsplan" className="whitespace-nowrap text-sm font-bold uppercase text-white transition-colors hover:text-primary">{tx(language, "nav.trainingsplan", "Trainingsplan", "Training plan")}</Link>
+            <Link href="/trainingsplan" className="hidden whitespace-nowrap text-sm font-bold uppercase text-white transition-colors hover:text-primary lg:inline">{tx(language, "nav.trainingsplan", "Trainingsplan", "Training plan")}</Link>
             <Link href="#testimonials" className="whitespace-nowrap text-sm font-bold uppercase text-white transition-colors hover:text-primary">{t("testimonials")}</Link>
             <LanguageSwitcher />
             <Link
