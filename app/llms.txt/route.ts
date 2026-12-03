@@ -59,7 +59,7 @@ Road runners who want to start trail running, and trail runners who want to run 
 - Home: https://themountaincamp.de (English: https://themountaincamp.de/en)
 - Tickets: https://themountaincamp.de/tickets
 - Trails around Hochkrimml: https://themountaincamp.de/trails
-- Free training plan for the camp, sent by email: https://themountaincamp.de/trainingsplan
+- Free trail running training plan for beginners and intermediate runners (PDF by email, leads up to the camp): https://themountaincamp.de/trainingsplan
 - Accommodation: https://themountaincamp.de/house
 - Bus travel: https://themountaincamp.de/bus-departures
 - Terms (AGB): https://themountaincamp.de/agb

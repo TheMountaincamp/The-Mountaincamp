@@ -92,12 +92,12 @@ export function copyFor(lang: Lang) {
         "Your long run never grows more than 10 % beyond your longest run of the past 30 days. Bigger jumps in a single session clearly raised injury risk in a study of over 5,000 runners (Frandsen et al. 2025).",
       ),
       t(
-        "Zweimal pro Woche Kraft, schwere Lasten und Sprünge kombiniert. Das verbessert Laufökonomie und Leistung stärker als eine Methode allein (Llanos-Lagos et al. 2024).",
-        "Strength twice a week, heavy loads and jumps combined. This improves running economy and performance more than one method alone (Llanos-Lagos et al. 2024).",
+        "Zweimal pro Woche Kraft, schwere Lasten und Sprünge kombiniert. In einer Metaanalyse über 38 Studien verbesserte diese Kombination die Laufleistung stärker als eine Methode allein (Llanos-Lagos et al. 2024).",
+        "Strength twice a week, heavy loads and jumps combined. In a meta-analysis of 38 studies this combination improved running performance more than one method alone (Llanos-Lagos et al. 2024).",
       ),
       t(
-        "Bergab-Training früh und in kleinen Dosen. Die Muskulatur passt sich an und nimmt beim nächsten Mal weniger Schaden (Repeated Bout Effect). Genau das brauchst du für fünf Tage Abstiege.",
-        "Downhill training early and in small doses. Your muscles adapt and take less damage next time (repeated bout effect). That is exactly what five days of descents require.",
+        "Bergab-Training früh und regelmäßig. Nach zehn Bergab-Einheiten war der Muskelkater in den Oberschenkeln nach einem Bergab-Lauf deutlich geringer (Bontemps et al. 2025). Genau das brauchst du für fünf Tage Abstiege.",
+        "Downhill training early and regularly. After ten downhill sessions, thigh soreness after a downhill run was clearly lower (Bontemps et al. 2025). That is exactly what five days of descents require.",
       ),
       t(
         "Drei Wochen Belastung, eine Woche Entlastung. Zwei lange Tage am Stück in der spezifischen Phase. Eine Woche Taper vor dem Camp.",
@@ -122,7 +122,7 @@ export function copyFor(lang: Lang) {
 export const SOURCES = [
   {
     label: "Filipas et al. 2022, Scand J Med Sci Sports",
-    url: "https://pubmed.ncbi.nlm.nih.gov/34792817/",
+    url: "https://doi.org/10.1111/sms.14101",
   },
   {
     label: "Oliveira et al. 2024, Sports Medicine",
@@ -137,7 +137,7 @@ export const SOURCES = [
     url: "https://doi.org/10.1007/s40279-024-02018-z",
   },
   {
-    label: "Bontemps et al. 2024, Eur J Sport Sci",
+    label: "Bontemps et al. 2025, Eur J Sport Sci",
     url: "https://researchonline.ljmu.ac.uk/24976/",
   },
 ]

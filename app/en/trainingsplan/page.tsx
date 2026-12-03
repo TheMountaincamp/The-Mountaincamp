@@ -5,9 +5,9 @@ import { pageMetadata, jsonLd, SITE_URL } from "@/app/lib/seo"
 export const metadata: Metadata = pageMetadata({
   path: "/trainingsplan",
   bilingual: "en",
-  title: "Trail running training plan for Mountaincamp",
+  title: "Trail running training plan for beginners: free PDF",
   description:
-    "Free trail running training plan up to Mountaincamp in August 2027: matched to your level, with base runs, intervals and strength training. Sent by email.",
+    "Free trail running training plan for beginners and intermediate runners: week by week with base runs, hill intervals and strength training. As a PDF by email.",
 })
 
 const breadcrumbs = {

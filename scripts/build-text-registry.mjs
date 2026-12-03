@@ -172,11 +172,12 @@ const KEY_BLOCKS = [
   [/^tickets\.ticket-info\.(cancel|agb)/, "08", "Storno"],
   [/^tickets\.ticket-info\.(faq)/, "8.5", "Kurz gefragt"],
   [/^trainingsplan\.seite\.hero/, "01", "Kopfbereich"],
-  [/^trainingsplan\.seite\.(intro|pillars)/, "02", "Einleitung"],
-  [/^trainingsplan\.seite\.(home|imprint|privacyPolicy)$/, "06", "Footer"],
-  [/^trainingsplan\.seite\.(form|firstName|email|weeklyKm|longestRun|runDays|experience|strength|terrain|health|newsletter|privacy|submit|success|error)/, "03", "Formular"],
+  [/^trainingsplan\.seite\.(intro|pillars)/, "03", "Einleitung"],
+  [/^trainingsplan\.seite\.(home|imprint|privacyPolicy)$/, "07", "Footer"],
+  [/^trainingsplan\.seite\.(faq)/, "05", "Häufige Fragen"],
+  [/^trainingsplan\.seite\.(form|firstName|email|weeklyKm|longestRun|runDays|experience|strength|terrain|health|newsletter|privacy|submit|success|error)/, "02", "Formular"],
   [/^trainingsplan\.seite\.basis/, "04", "Grundlagen"],
-  [/^trainingsplan\.seite\.cta/, "05", "Tickets"],
+  [/^trainingsplan\.seite\.cta/, "06", "Tickets"],
 ]
 
 const entries = []

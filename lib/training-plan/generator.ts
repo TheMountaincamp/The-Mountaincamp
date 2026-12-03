@@ -8,8 +8,8 @@
  *   Frandsen et al. 2025 (BJSM, 5.200 Läufer:innen).
  * - Kraft: 2x pro Woche, schwere Lasten plus Sprünge kombiniert.
  *   Llanos-Lagos et al. 2024 (Sports Medicine, Metaanalysen).
- * - Bergab-Training: Wiederholungs-Effekt (Repeated Bout Effect) senkt
- *   Muskelschäden bei späteren Bergab-Läufen.
+ * - Bergab-Training: wiederholte Bergab-Einheiten senken den Muskelkater
+ *   nach späteren Bergab-Läufen (Bontemps et al. 2025).
  * - 3 Belastungswochen, 1 Entlastungswoche; Back-to-back-Läufe für
  *   aufeinanderfolgende Camp-Tage; 1 Woche Taper.
  *
@@ -331,8 +331,8 @@ function specificWorkout(c: Ctx, idx: number): Workout {
     return {
       title: c.t("Bergab-Training", "Downhill training"),
       detail: c.t(
-        `${reps} × ${dur} min kontrolliert bergab (RPE 5-6), kurze schnelle Schritte, Blick 3-4 m voraus. Bergauf zügig gehen. ${w.text}${where} Muskelkater nach dem ersten Mal ist normal, er wird mit jeder Einheit kleiner.`,
-        `${reps} × ${dur} min controlled downhill (RPE 5-6), short quick steps, eyes 3-4 m ahead. Power hike back up. ${w.text}${where} Soreness after the first session is normal and gets smaller with every session.`,
+        `${reps} × ${dur} min kontrolliert bergab (RPE 5-6), kurze schnelle Schritte, Blick 3-4 m voraus. Bergauf zügig gehen. ${w.text}${where} Muskelkater nach den ersten Malen ist normal, er wird mit der Zeit kleiner.`,
+        `${reps} × ${dur} min controlled downhill (RPE 5-6), short quick steps, eyes 3-4 m ahead. Power hike back up. ${w.text}${where} Soreness after the first sessions is normal and fades over time.`,
       ),
       minutes: Math.round(reps * dur * 2.5) + w.wu + w.cd,
     }

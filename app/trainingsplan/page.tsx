@@ -16,10 +16,10 @@ import { cn } from "@/lib/utils"
 const COPY = {
   de: {
     heroTitle: "Trainingsplan",
-    heroSubtitle: "Dein Plan bis zum Mountaincamp. Passend zu deinem Niveau, kostenlos per Mail.",
-    introTitle: "Vorbereitet in die Berge",
+    heroSubtitle: "Trailrunning Trainingsplan für Anfänger und Fortgeschrittene. Passend zu deinem Niveau, kostenlos als PDF per Mail.",
+    introTitle: "Trailrunning Training für Einsteiger",
     introText:
-      "Fünf Tage Trailrunning in Hochkrimml sind etwas anderes als die Runde im Park. Der Plan bringt dich Woche für Woche dorthin: lockere Läufe für die Grundlage, Intervalle für den Motor, Krafttraining für Anstiege und Abstiege.",
+      "Fünf Tage Trailrunning in Hochkrimml sind etwas anderes als die Runde im Park. Der Plan bringt dich Woche für Woche dorthin, auch wenn du gerade erst mit Trailrunning anfängst: lockere Läufe für die Grundlage, Intervalle und Bergläufe für den Motor, Krafttraining für Anstiege, Abstiege und Höhenmeter.",
     pillars: [
       {
         title: "Grundlage",
@@ -34,8 +34,8 @@ const COPY = {
         text: "Zwei kurze Einheiten pro Woche. Schwere Grundübungen und Sprünge, angepasst an deine Erfahrung.",
       },
     ],
-    formTitle: "Plan anfordern",
-    formSubtitle: "Sechs Fragen, eine Minute. Der Plan kommt direkt in dein Postfach.",
+    formTitle: "Kostenlosen Trainingsplan anfordern",
+    formSubtitle: "Sechs Fragen, eine Minute. Dein persönlicher Trailrunning Trainingsplan kommt als PDF in dein Postfach.",
     firstName: "Vorname",
     email: "E-Mail",
     weeklyKm: "Wie viele Kilometer läufst du aktuell pro Woche?",
@@ -63,11 +63,38 @@ const COPY = {
     basis: [
       "Lockeres Training macht den Großteil aus. Erst mit etwas Tempo, ab dem Frühjahr mit wenigen, dafür harten Einheiten.",
       "Große Sprünge in einer einzelnen Einheit erhöhen das Verletzungsrisiko. Deshalb wächst der lange Lauf in kleinen Schritten.",
-      "Schweres Krafttraining und Sprünge zusammen verbessern Laufökonomie und Leistung.",
-      "Wer früh bergab trainiert, hat später weniger Muskelschäden. Genau das brauchst du für fünf Tage Abstiege.",
+      "Schweres Krafttraining und Sprünge zusammen verbessern die Laufleistung stärker als eine Methode allein.",
+      "Wer regelmäßig bergab trainiert, hat nach Abstiegen weniger Muskelkater. Genau das brauchst du für fünf Tage Abstiege.",
       "Drei Wochen Belastung, eine Woche Entlastung. Zwei lange Tage am Stück im Sommer. Eine ruhige Woche vor dem Camp.",
     ],
     basisSources: "Die Studien dazu stehen am Ende deiner Mail.",
+    faqTitle: "Häufige Fragen zum Trailrunning für Anfänger",
+    faq: [
+      {
+        q: "Wie fange ich mit Trailrunning an?",
+        a: "Mit lockeren Läufen auf einfachen Wegen und viel Geduld. Steile Anstiege gehst du zügig, statt sie zu laufen. Der Plan startet bei deinem aktuellen Umfang, auch wenn du nur 0 bis 10 km pro Woche läufst, und steigert dich langsam.",
+      },
+      {
+        q: "Wie viele Kilometer pro Woche brauche ich als Trailrunning Anfänger?",
+        a: "Es gibt keinen Mindestumfang. Im Gelände zählt die Zeit auf den Beinen mehr als die Kilometer, deshalb rechnet der Plan in Minuten und Höhenmetern statt in Pace.",
+      },
+      {
+        q: "Brauche ich Krafttraining für Trailrunning?",
+        a: "Ja. Zwei kurze Einheiten pro Woche helfen dir bergauf und beim kontrollierten Bergablaufen. Der Plan enthält die Übungen für jede Phase, angepasst an deine Erfahrung im Kraftraum.",
+      },
+      {
+        q: "Kann ich ohne Berge für Trailrunning trainieren?",
+        a: "Ja. Treppen, Brückenrampen und ein Laufband mit Steigung ersetzen die Anstiege. Wenn du im Flachen trainierst, baut der Plan diese Alternativen automatisch ein.",
+      },
+      {
+        q: "Wie lange läuft der Trainingsplan?",
+        a: "Vom nächsten Montag bis zum Mountaincamp im August 2027. Er ist in Phasen aufgebaut: Grundlage, Aufbau, spezifische Vorbereitung auf die Berge und eine ruhige Woche vor dem Camp.",
+      },
+      {
+        q: "Ist der Trainingsplan kostenlos?",
+        a: "Ja. Du bekommst ihn als PDF per Mail, zum Ausdrucken oder fürs Handy.",
+      },
+    ],
     ctaTitle: "Noch kein Ticket?",
     ctaText: "Das Mountaincamp findet vom 18. bis 22. August 2027 in Hochkrimml statt. Für alle Leistungsniveaus.",
     ctaButton: "Zu den Tickets",
@@ -77,10 +104,10 @@ const COPY = {
   },
   en: {
     heroTitle: "Training plan",
-    heroSubtitle: "Your plan up to Mountaincamp. Matched to your level, free by email.",
-    introTitle: "Ready for the mountains",
+    heroSubtitle: "Trail running training plan for beginners and intermediate runners. Matched to your level, free as a PDF by email.",
+    introTitle: "Trail running training for beginners",
     introText:
-      "Five days of trail running in Hochkrimml are different from a loop in the park. This plan gets you there week by week: easy runs for your base, intervals for your engine, strength training for the climbs and descents.",
+      "Five days of trail running in Hochkrimml are different from a loop in the park. This plan gets you there week by week, even if you are just getting into trail running: easy runs for your base, intervals and hill runs for your engine, strength training for climbs, descents and vertical gain.",
     pillars: [
       {
         title: "Base",
@@ -95,8 +122,8 @@ const COPY = {
         text: "Two short sessions per week. Heavy basic lifts and jumps, adapted to your experience.",
       },
     ],
-    formTitle: "Get your plan",
-    formSubtitle: "Six questions, one minute. The plan goes straight to your inbox.",
+    formTitle: "Get your free training plan",
+    formSubtitle: "Six questions, one minute. Your personal trail running training plan arrives in your inbox as a PDF.",
     firstName: "First name",
     email: "Email",
     weeklyKm: "How many kilometres do you currently run per week?",
@@ -124,11 +151,38 @@ const COPY = {
     basis: [
       "Easy training makes up most of the work. First with some tempo, then from spring with few but hard sessions.",
       "Big jumps in a single session raise injury risk. That is why your long run grows in small steps.",
-      "Heavy strength work and jumps combined improve running economy and performance.",
-      "Training downhill early means less muscle damage later. That is what five days of descents require.",
+      "Heavy strength work and jumps combined improve running performance more than one method alone.",
+      "Regular downhill training means less soreness after descents. That is what five days of descents require.",
       "Three weeks of load, one recovery week. Two long days in a row in summer. A calm week before the camp.",
     ],
     basisSources: "The studies behind it are listed at the end of your email.",
+    faqTitle: "Trail running for beginners: common questions",
+    faq: [
+      {
+        q: "How do I get started with trail running?",
+        a: "With easy runs on simple trails and plenty of patience. Power hike the steep climbs instead of running them. The plan starts from your current volume, even at 0 to 10 km per week, and builds you up slowly.",
+      },
+      {
+        q: "How many kilometres per week do I need as a trail running beginner?",
+        a: "There is no minimum. On trails, time on your feet matters more than distance, so the plan works in minutes and vertical gain instead of pace.",
+      },
+      {
+        q: "Do I need strength training for trail running?",
+        a: "Yes. Two short sessions per week help you on the climbs and on controlled descents. The plan includes the exercises for every phase, adapted to your gym experience.",
+      },
+      {
+        q: "Can I train for trail running without mountains?",
+        a: "Yes. Stairs, bridge ramps and an incline treadmill replace the climbs. If you train on flat ground, the plan adds these alternatives automatically.",
+      },
+      {
+        q: "How long does the training plan run?",
+        a: "From next Monday until Mountaincamp in August 2027. It is built in phases: base, build, mountain-specific preparation and a calm week before the camp.",
+      },
+      {
+        q: "Is the training plan free?",
+        a: "Yes. You get it as a PDF by email, to print or keep on your phone.",
+      },
+    ],
     ctaTitle: "No ticket yet?",
     ctaText: "Mountaincamp takes place from 18 to 22 August 2027 in Hochkrimml. For every level.",
     ctaButton: "Get your ticket",
@@ -300,7 +354,7 @@ export default function TrainingPlanPage() {
           >
             {c.heroTitle}
             <span className="sr-only">
-              {lang === "de" ? ": Trailrunning Trainingsplan für das Mountaincamp" : ": trail running training plan for Mountaincamp"}
+              {lang === "de" ? ": Trailrunning Trainingsplan für Anfänger, kostenlos" : ": free trail running training plan for beginners"}
             </span>
           </motion.h1>
           <motion.p
@@ -316,27 +370,7 @@ export default function TrainingPlanPage() {
 
       <div className="container mx-auto px-4 py-12">
         <div className="mx-auto max-w-5xl">
-          {/* @block 02 Einleitung */}
-          <Section className="mb-12">
-            <h2 className="mb-6 text-3xl font-bold">{c.introTitle}</h2>
-            <p className="mb-8 max-w-3xl text-gray-600">{c.introText}</p>
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-              {c.pillars.map((p, i) => {
-                const Icon = icons[i] ?? Mountain
-                return (
-                  <div key={i} className="border border-gray-200 bg-gray-50 p-6">
-                    <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-full bg-primary/20">
-                      <Icon className="h-5 w-5 text-primary" />
-                    </div>
-                    <h3 className="mb-2 text-xl font-bold uppercase">{p.title}</h3>
-                    <p className="text-sm text-gray-600">{p.text}</p>
-                  </div>
-                )
-              })}
-            </div>
-          </Section>
-
-          {/* @block 03 Formular */}
+          {/* @block 02 Formular */}
           <Section className="mb-12">
             <div id="formular" className="scroll-mt-24 border border-gray-200 p-6 md:p-10">
               <h2 className="mb-2 text-2xl font-bold uppercase">{c.formTitle}</h2>
@@ -450,6 +484,26 @@ export default function TrainingPlanPage() {
             </div>
           </Section>
 
+          {/* @block 03 Einleitung */}
+          <Section className="mb-12">
+            <h2 className="mb-6 text-3xl font-bold">{c.introTitle}</h2>
+            <p className="mb-8 max-w-3xl text-gray-600">{c.introText}</p>
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+              {c.pillars.map((p, i) => {
+                const Icon = icons[i] ?? Mountain
+                return (
+                  <div key={i} className="border border-gray-200 bg-gray-50 p-6">
+                    <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-full bg-primary/20">
+                      <Icon className="h-5 w-5 text-primary" />
+                    </div>
+                    <h3 className="mb-2 text-xl font-bold uppercase">{p.title}</h3>
+                    <p className="text-sm text-gray-600">{p.text}</p>
+                  </div>
+                )
+              })}
+            </div>
+          </Section>
+
           {/* @block 04 Grundlagen */}
           <Section className="mb-12">
             <h2 className="mb-6 text-2xl font-bold uppercase">{c.basisTitle}</h2>
@@ -466,7 +520,33 @@ export default function TrainingPlanPage() {
             <p className="mt-4 text-sm text-gray-500">{c.basisSources}</p>
           </Section>
 
-          {/* @block 05 Tickets */}
+          {/* @block 05 FAQ */}
+          <Section className="mb-12">
+            <h2 className="mb-6 text-2xl font-bold uppercase">{c.faqTitle}</h2>
+            <div className="divide-y divide-gray-200 border-y border-gray-200">
+              {c.faq.map((f, i) => (
+                <details key={i} className="group py-4">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-bold">
+                    <h3>{f.q}</h3>
+                    <span className="text-primary transition-transform group-open:rotate-45">+</span>
+                  </summary>
+                  <p className="mt-3 text-gray-600">{f.a}</p>
+                </details>
+              ))}
+            </div>
+            <script
+              type="application/ld+json"
+              dangerouslySetInnerHTML={{
+                __html: JSON.stringify({
+                  "@context": "https://schema.org",
+                  "@type": "FAQPage",
+                  mainEntity: c.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+                }).replace(/</g, "\\u003c"),
+              }}
+            />
+          </Section>
+
+          {/* @block 06 Tickets */}
           <Section className="mb-4">
             <div className="bg-black p-8 text-white md:p-10">
               <h2 className="mb-3 text-2xl font-bold uppercase">{c.ctaTitle}</h2>
@@ -479,7 +559,7 @@ export default function TrainingPlanPage() {
         </div>
       </div>
 
-      {/* @block 06 Footer */}
+      {/* @block 07 Footer */}
       <footer className="border-t border-gray-200 bg-gray-100 py-8">
         <div className="container mx-auto px-4">
           <div className="flex flex-col items-center justify-between md:flex-row">

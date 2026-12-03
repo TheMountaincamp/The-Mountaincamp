@@ -4,9 +4,9 @@ import { pageMetadata, breadcrumb, jsonLd } from "@/app/lib/seo"
 export const metadata: Metadata = pageMetadata({
   path: "/trainingsplan",
   bilingual: "de",
-  title: "Trailrunning Trainingsplan für das Mountaincamp",
+  title: "Trainingsplan Trailrunning für Anfänger: kostenlos als PDF",
   description:
-    "Kostenloser Trailrunning Trainingsplan bis zum Mountaincamp im August 2027: passend zu deinem Niveau, mit Grundlage, Intervallen und Krafttraining. Per Mail.",
+    "Kostenloser Trailrunning Trainingsplan für Anfänger und Fortgeschrittene: Woche für Woche mit Grundlage, Bergintervallen und Krafttraining. Als PDF per Mail.",
 })
 
 export default function Layout({ children }: { children: React.ReactNode }) {
