@@ -50,7 +50,7 @@ export async function POST(request: Request) {
 
     await ensureTables()
     const { rows } = await pool.query<{ n: string }>(
-      "SELECT count(*) AS n FROM training_plan_requests WHERE email = $1 AND created_at > now() - interval '1 day'",
+      "SELECT count(*) AS n FROM training_plan_requests WHERE email = $1 AND sent AND created_at > now() - interval '1 day'",
       [d.email],
     )
     if (Number(rows[0]?.n ?? 0) >= 3) return NextResponse.json({ error: "rate_limited" }, { status: 429 })
