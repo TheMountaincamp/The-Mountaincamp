@@ -1,0 +1,757 @@
+/**
+ * Regelbasierter Trainingsplan zur Vorbereitung auf das Mountaincamp.
+ *
+ * Grundlagen (Kurzfassung, Quellen im Mail-Text):
+ * - Intensitätsverteilung: der Großteil locker; zuerst pyramidal (etwas Tempo),
+ *   dann polarisiert (wenig, dafür hart). Filipas et al. 2022, Oliveira et al. 2024.
+ * - Langer Lauf: nie mehr als 10 % über dem längsten Lauf der letzten 30 Tage.
+ *   Frandsen et al. 2025 (BJSM, 5.200 Läufer:innen).
+ * - Kraft: 2x pro Woche, schwere Lasten plus Sprünge kombiniert.
+ *   Llanos-Lagos et al. 2024 (Sports Medicine, Metaanalysen).
+ * - Bergab-Training: wiederholte Bergab-Einheiten senken den Muskelkater
+ *   nach späteren Bergab-Läufen (Bontemps et al. 2025).
+ * - 3 Belastungswochen, 1 Entlastungswoche; Back-to-back-Läufe für
+ *   aufeinanderfolgende Camp-Tage; 1 Woche Taper.
+ *
+ * Keine externen Abhängigkeiten, damit der Generator auch in Skripten läuft.
+ */
+
+export const CAMP_START = "2027-08-18"
+export const CAMP_END = "2027-08-22"
+/** Montag der Camp-Woche, ab hier gibt es nur noch die Camp-Woche */
+export const CAMP_WEEK_MONDAY = "2027-08-16"
+
+export type Lang = "de" | "en"
+
+export const WEEKLY_KM = ["0-10", "10-25", "25-40", "40-60", "60+"] as const
+export const RUN_DAYS = [3, 4, 5, 6] as const
+export const EXPERIENCE = ["lt1", "1to3", "gt3"] as const
+export const STRENGTH = ["none", "some", "regular"] as const
+export const TERRAIN = ["mountains", "hills", "flat"] as const
+
+export type WeeklyKm = (typeof WEEKLY_KM)[number]
+export type Experience = (typeof EXPERIENCE)[number]
+export type StrengthLevel = (typeof STRENGTH)[number]
+export type Terrain = (typeof TERRAIN)[number]
+
+export interface PlanInput {
+  firstName: string
+  lang: Lang
+  weeklyKm: WeeklyKm
+  /** Längster Lauf der letzten 30 Tage in km */
+  longestRunKm: number
+  runDays: number
+  experience: Experience
+  strength: StrengthLevel
+  terrain: Terrain
+  /** ISO-Datum (YYYY-MM-DD), Standard: nächster Montag */
+  today?: string
+}
+
+export type Phase = "base" | "build" | "specific" | "taper" | "camp"
+export type SessionKind = "easy" | "recovery" | "long" | "b2b" | "quality" | "quality2" | "strength" | "rest" | "camp"
+
+export interface Session {
+  /** 0 = Montag ... 6 = Sonntag */
+  day: number
+  kind: SessionKind
+  title: string
+  detail: string
+  /** Laufminuten (0 bei Kraft) */
+  minutes: number
+}
+
+export interface PlanWeek {
+  number: number
+  start: string
+  phase: Phase
+  deload: boolean
+  runMinutes: number
+  sessions: Session[]
+}
+
+export interface StrengthProgram {
+  A: string[]
+  B: string[]
+}
+
+export interface PhaseInfo {
+  phase: Phase
+  name: string
+  weeks: number
+  from: string
+  to: string
+  goal: string
+  strength: StrengthProgram | null
+}
+
+export interface TrainingPlan {
+  input: PlanInput
+  startDate: string
+  runDays: number
+  peakMinutes: number
+  longestLongRun: number
+  weeks: PlanWeek[]
+  phases: PhaseInfo[]
+  notes: string[]
+}
+
+export class PlanError extends Error {}
+
+/* ------------------------------------------------------------------ */
+/* Datum                                                               */
+/* ------------------------------------------------------------------ */
+
+const DAY_MS = 86_400_000
+const toDate = (iso: string) => new Date(iso + "T00:00:00Z")
+const toIso = (d: Date) => d.toISOString().slice(0, 10)
+export const addDays = (iso: string, n: number) => toIso(new Date(toDate(iso).getTime() + n * DAY_MS))
+
+/** Heute in Wiener Zeit als YYYY-MM-DD */
+export function todayVienna(now = new Date()) {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Vienna" }).format(now)
+}
+
+/** Montag, an dem der Plan startet: heute, falls Montag, sonst der nächste */
+export function startMonday(today: string) {
+  const dow = (toDate(today).getUTCDay() + 6) % 7 // 0 = Montag
+  return dow === 0 ? today : addDays(today, 7 - dow)
+}
+
+/* ------------------------------------------------------------------ */
+/* Hilfen                                                              */
+/* ------------------------------------------------------------------ */
+
+const r5 = (n: number) => Math.max(5, Math.round(n / 5) * 5)
+const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n))
+
+export function fmtMinutes(min: number, lang: Lang) {
+  if (min < 90) return `${min} min`
+  const h = Math.floor(min / 60)
+  const m = min % 60
+  return `${h}:${String(m).padStart(2, "0")} h`
+}
+
+function levelOf(km: WeeklyKm) {
+  return WEEKLY_KM.indexOf(km)
+}
+
+/* Kennwerte je Level (0 = 0-10 km ... 4 = 60+ km pro Woche) */
+const PACE = [7.5, 7, 6.5, 6, 5.5] // min/km im lockeren Tempo, nur für die Umrechnung
+const MID_KM = [6, 17, 32, 50, 70]
+const PEAK_MIN = [210, 270, 330, 420, 510] // Wochenumfang in der spezifischen Phase
+const LONG_CAP = [120, 150, 180, 210, 240] // längster Lauf
+const MAX_DAYS = [4, 5, 6, 6, 6]
+const PHASE_CAP: Record<string, number> = { base: 0.8, build: 0.9, specific: 1 }
+const LONG_PHASE_CAP: Record<string, number> = { base: 0.75, build: 0.85, specific: 1 }
+
+/* ------------------------------------------------------------------ */
+/* Phasen                                                              */
+/* ------------------------------------------------------------------ */
+
+function phaseLayout(n: number): Phase[] {
+  if (n <= 1) return ["taper"]
+  const base = Math.max(0, n - 17)
+  const rest = n - 1 - base
+  const specific = Math.ceil(rest / 2)
+  const build = rest - specific
+  return [
+    ...Array<Phase>(base).fill("base"),
+    ...Array<Phase>(build).fill("build"),
+    ...Array<Phase>(specific).fill("specific"),
+    "taper",
+  ]
+}
+
+/* ------------------------------------------------------------------ */
+/* Texte                                                               */
+/* ------------------------------------------------------------------ */
+
+type T = (de: string, en: string) => string
+
+function texts(lang: Lang) {
+  const t: T = (de, en) => (lang === "en" ? en : de)
+  return { t }
+}
+
+/* ------------------------------------------------------------------ */
+/* Einheiten                                                           */
+/* ------------------------------------------------------------------ */
+
+interface Ctx {
+  t: T
+  L: number
+  terrain: Terrain
+  lang: Lang
+}
+
+interface Workout {
+  title: string
+  detail: string
+  minutes: number
+}
+
+function warm(c: Ctx) {
+  const wu = c.L === 0 ? 10 : 15
+  const cd = 10
+  return { wu, cd, text: c.t(`${wu} min ein-, ${cd} min auslaufen.`, `${wu} min warm-up, ${cd} min cool-down.`) }
+}
+
+function uphillWhere(c: Ctx) {
+  if (c.terrain === "flat")
+    return c.t(
+      " Ohne Berg: Laufband mit 6-8 % Steigung, Treppen oder Brückenrampen.",
+      " No hills nearby: treadmill at 6-8 % incline, stairs or bridge ramps.",
+    )
+  return ""
+}
+
+function stridesDeload(c: Ctx, trail: boolean): Workout {
+  const min = c.L === 0 ? 30 : 40
+  return {
+    title: c.t("Locker mit Steigerungen", "Easy run with strides"),
+    detail: c.t(
+      `${min} min locker (RPE 3)${trail ? " auf Trail" : ""}, am Ende 6 × 20 s Steigerungen, dazwischen voll erholen.`,
+      `${min} min easy (RPE 3)${trail ? " on trail" : ""}, finish with 6 × 20 s strides, full recovery between.`,
+    ),
+    minutes: min + 4,
+  }
+}
+
+function baseWorkout(c: Ctx, idx: number): Workout {
+  const type = idx % 3
+  const p = Math.floor(idx / 3)
+  const w = warm(c)
+  if (type === 0) {
+    const reps = Math.min(6 + p * 2, c.L === 0 ? 10 : 12)
+    const on = c.L === 0 ? c.t("30 s", "30 s") : "1 min"
+    const off = c.L === 0 ? c.t("90 s locker traben oder gehen", "90 s easy jog or walk") : c.t("1 min locker traben", "1 min easy jog")
+    return {
+      title: c.t("Fahrtspiel", "Fartlek"),
+      detail: c.t(
+        `${reps} × ${on} zügig (RPE 7), danach ${off}. ${w.text}`,
+        `${reps} × ${on} brisk (RPE 7), then ${off}. ${w.text}`,
+      ),
+      minutes: reps * 2 + w.wu + w.cd,
+    }
+  }
+  if (type === 1) {
+    const run = Math.min(30 + p * 5, 45)
+    const reps = Math.min(6 + p, 10)
+    const hill = c.terrain !== "flat"
+    return {
+      title: hill ? c.t("Bergsprints", "Hill sprints") : c.t("Steigerungen", "Strides"),
+      detail: hill
+        ? c.t(
+            `${run} min locker, danach ${reps} × 10 s Sprint einen steilen Hang hinauf, 2 min gehen zur Erholung. Kurz und schnell, keine Ermüdung.`,
+            `${run} min easy, then ${reps} × 10 s sprint up a steep hill, walk 2 min to recover. Short and fast, no fatigue.`,
+          )
+        : c.t(
+            `${run} min locker, danach ${reps} × 20 s Steigerung bis fast maximal, 2 min gehen zur Erholung.`,
+            `${run} min easy, then ${reps} × 20 s strides building to near max, walk 2 min to recover.`,
+          ),
+      minutes: run + reps * 2,
+    }
+  }
+  const len = c.L === 0 ? Math.min(5 + p, 8) : Math.min(6 + p * 2, 12)
+  return {
+    title: c.t("Tempo", "Tempo"),
+    detail: c.t(
+      `3 × ${len} min im Tempo-Bereich (RPE 6-7, nur noch kurze Sätze möglich), 2 min locker traben. ${w.text}`,
+      `3 × ${len} min at tempo effort (RPE 6-7, short sentences only), 2 min easy jog. ${w.text}`,
+    ),
+    minutes: 3 * len + 4 + w.wu + w.cd,
+  }
+}
+
+function buildWorkout(c: Ctx, idx: number): Workout {
+  const type = idx % 3
+  const p = Math.floor(idx / 3)
+  const w = warm(c)
+  if (type === 0) {
+    const reps = c.L === 0 ? Math.min(4 + p, 6) : Math.min(5 + p, 8)
+    const dur = c.L === 0 ? 2 : 3
+    return {
+      title: c.t("Bergintervalle", "Hill intervals"),
+      detail: c.t(
+        `${reps} × ${dur} min bergauf hart (RPE 8), locker zurück traben. ${w.text}${uphillWhere(c)}`,
+        `${reps} × ${dur} min uphill hard (RPE 8), easy jog back down. ${w.text}${uphillWhere(c)}`,
+      ),
+      minutes: reps * dur * 2 + w.wu + w.cd,
+    }
+  }
+  if (type === 1) {
+    const dur = c.L === 0 ? 2 : c.L === 1 ? 3 : 4
+    const reps = c.L >= 2 && p >= 1 ? 5 : 4
+    const pause = c.L === 0 ? 2 : 3
+    return {
+      title: c.t("Intervalle", "Intervals"),
+      detail: c.t(
+        `${reps} × ${dur} min hart (RPE 8-9, nur einzelne Wörter möglich), ${pause} min locker traben. ${w.text}`,
+        `${reps} × ${dur} min hard (RPE 8-9, single words only), ${pause} min easy jog. ${w.text}`,
+      ),
+      minutes: reps * (dur + pause) + w.wu + w.cd,
+    }
+  }
+  const len = c.L === 0 ? 6 : 8
+  const reps = c.L >= 2 && p >= 1 ? 4 : 3
+  return {
+    title: c.t("Schwelle", "Threshold"),
+    detail: c.t(
+      `${reps} × ${len} min an der Schwelle (RPE 7), 2 min locker traben. Kontrolliert, nicht auf Anschlag. ${w.text}`,
+      `${reps} × ${len} min at threshold (RPE 7), 2 min easy jog. Controlled, not all-out. ${w.text}`,
+    ),
+    minutes: reps * (len + 2) + w.wu + w.cd,
+  }
+}
+
+function specificWorkout(c: Ctx, idx: number): Workout {
+  const type = idx % 3
+  const p = Math.floor(idx / 3)
+  const w = warm(c)
+  if (type === 0) {
+    const reps = c.L === 0 ? Math.min(3 + p, 4) : Math.min(3 + p, 6)
+    const dur = c.L === 0 ? 4 : 6
+    return {
+      title: c.t("Lange Anstiege", "Long climbs"),
+      detail: c.t(
+        `${reps} × ${dur} min bergauf (RPE 7-8). Wo es steil wird, zügig gehen statt laufen. Bergab locker. ${w.text}${uphillWhere(c)}`,
+        `${reps} × ${dur} min uphill (RPE 7-8). Where it gets steep, power hike instead of running. Easy on the way down. ${w.text}${uphillWhere(c)}`,
+      ),
+      minutes: reps * dur * 2 + w.wu + w.cd,
+    }
+  }
+  if (type === 1) {
+    const reps = Math.min(4 + 2 * p, 8)
+    const dur = c.L >= 2 ? 3 : 2
+    const where =
+      c.terrain === "flat"
+        ? c.t(" Ohne Berg: Treppen oder steile Rampen bergab.", " No hills: run down stairs or steep ramps.")
+        : ""
+    return {
+      title: c.t("Bergab-Training", "Downhill training"),
+      detail: c.t(
+        `${reps} × ${dur} min kontrolliert bergab (RPE 5-6), kurze schnelle Schritte, Blick 3-4 m voraus. Bergauf zügig gehen. ${w.text}${where} Muskelkater nach den ersten Malen ist normal, er wird mit der Zeit kleiner.`,
+        `${reps} × ${dur} min controlled downhill (RPE 5-6), short quick steps, eyes 3-4 m ahead. Power hike back up. ${w.text}${where} Soreness after the first sessions is normal and fades over time.`,
+      ),
+      minutes: Math.round(reps * dur * 2.5) + w.wu + w.cd,
+    }
+  }
+  const len = c.L === 0 ? 10 : 12
+  const reps = c.L >= 2 && p >= 1 ? 3 : 2
+  return {
+    title: c.t("Tempo bergauf", "Uphill tempo"),
+    detail: c.t(
+      `${reps} × ${len} min gleichmäßig bergauf (RPE 7), bergab locker zurück. ${w.text}${uphillWhere(c)}`,
+      `${reps} × ${len} min steady uphill (RPE 7), easy back down. ${w.text}${uphillWhere(c)}`,
+    ),
+    minutes: reps * len * 2 + w.wu + w.cd,
+  }
+}
+
+function secondQuality(c: Ctx, phase: Phase): Workout {
+  if (phase === "build")
+    return {
+      title: c.t("Hügeliger Lauf", "Rolling run"),
+      detail: c.t(
+        "50 min im welligen Gelände, die Anstiege zügig (RPE 6), sonst locker.",
+        "50 min on rolling terrain, push the climbs (RPE 6), easy otherwise.",
+      ),
+      minutes: 50,
+    }
+  return {
+    title: c.t("Trail mit Power Hiking", "Trail with power hiking"),
+    detail: c.t(
+      "60 min auf Trail. Steile Anstiege zügig gehen (Hände auf die Oberschenkel, RPE 5-6), flach und bergab locker laufen.",
+      "60 min on trail. Power hike the steep climbs (hands on thighs, RPE 5-6), run easy on the flats and downhills.",
+    ),
+    minutes: 60,
+  }
+}
+
+function easyRun(c: Ctx, min: number, phase: Phase): Workout {
+  const trail = phase === "specific" && c.terrain !== "flat"
+  return {
+    title: c.t("Grundlage", "Easy run"),
+    detail: c.t(
+      `${min} min locker (RPE 3-4)${trail ? ", gern auf Trail" : ""}.`,
+      `${min} min easy (RPE 3-4)${trail ? ", ideally on trail" : ""}.`,
+    ),
+    minutes: min,
+  }
+}
+
+function recoveryRun(c: Ctx, min: number): Workout {
+  return {
+    title: c.t("Regeneration", "Recovery run"),
+    detail: c.t(`${min} min sehr locker (RPE 2-3). Langsamer als du denkst.`, `${min} min very easy (RPE 2-3). Slower than you think.`),
+    minutes: min,
+  }
+}
+
+function hmPerHour(terrain: Terrain) {
+  return terrain === "mountains" ? 400 : terrain === "hills" ? 250 : 0
+}
+
+function longRun(c: Ctx, min: number, phase: Phase): Workout {
+  const hm = Math.round(((min / 60) * hmPerHour(c.terrain)) / 50) * 50
+  const fuel =
+    min >= 90
+      ? c.t(
+          " Verpflegung üben: 30-60 g Kohlenhydrate pro Stunde.",
+          " Practise fuelling: 30-60 g of carbs per hour.",
+        )
+      : ""
+  let where = ""
+  if (phase === "base") where = c.t(" Flach oder hügelig.", " Flat or rolling.")
+  if (phase === "build") where = c.t(" Hügelig, steile Stücke gehen.", " Rolling terrain, walk the steep bits.")
+  if (phase === "specific" || phase === "taper") {
+    where =
+      hm > 0
+        ? c.t(
+            ` Auf Trail, etwa ${hm} Hm. Bergauf zügig gehen, bergab kontrolliert laufen.`,
+            ` On trail, about ${hm} m of climbing. Power hike up, run down under control.`,
+          )
+        : c.t(
+            " Möglichst auf Trail. Ohne Berge: 2-3 Blöcke Treppen oder Laufband mit Steigung einbauen.",
+            " On trail if you can. No hills: add 2-3 blocks of stairs or incline treadmill.",
+          )
+  }
+  return {
+    title: c.t("Langer Lauf", "Long run"),
+    detail: c.t(
+      `${fmtMinutes(min, c.lang)} locker (RPE 3-4).${where}${fuel}`,
+      `${fmtMinutes(min, c.lang)} easy (RPE 3-4).${where}${fuel}`,
+    ),
+    minutes: min,
+  }
+}
+
+function backToBack(c: Ctx, min: number): Workout {
+  return {
+    title: c.t("Zweiter langer Tag", "Back-to-back day"),
+    detail: c.t(
+      `${fmtMinutes(min, c.lang)} locker auf Trail (RPE 3-4), mit müden Beinen vom Vortag. So fühlen sich die Camp-Tage an.`,
+      `${fmtMinutes(min, c.lang)} easy on trail (RPE 3-4) on tired legs from yesterday. This is what the camp days feel like.`,
+    ),
+    minutes: min,
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Kraft                                                               */
+/* ------------------------------------------------------------------ */
+
+function strengthPrograms(c: Ctx, phase: Phase, level: StrengthLevel): StrengthProgram | null {
+  const t = c.t
+  const novice = level === "none"
+  if (phase === "base")
+    return {
+      A: [
+        novice ? t("Kniebeuge mit Körpergewicht 3 × 12", "Bodyweight squat 3 × 12") : t("Goblet Squat 3 × 10", "Goblet squat 3 × 10"),
+        novice ? t("Hip Bridge 3 × 12", "Glute bridge 3 × 12") : t("Rumänisches Kreuzheben (Kurzhantel) 3 × 10", "Romanian deadlift (dumbbells) 3 × 10"),
+        t("Split Squat 3 × 8 pro Seite", "Split squat 3 × 8 per side"),
+        t("Wadenheben, Knie gestreckt, 3 × 15", "Calf raise, straight knee, 3 × 15"),
+        t("Seitstütz 3 × 30 s pro Seite", "Side plank 3 × 30 s per side"),
+      ],
+      B: [
+        t("Step-up auf Bank 3 × 8 pro Seite", "Step-up onto bench 3 × 8 per side"),
+        t("Einbeiniges Kreuzheben 3 × 8 pro Seite", "Single-leg deadlift 3 × 8 per side"),
+        t("Step-down, 3 s absenken, 3 × 8 pro Seite", "Step-down, 3 s lowering, 3 × 8 per side"),
+        t("Wadenheben, Knie gebeugt, 3 × 15", "Calf raise, bent knee, 3 × 15"),
+        t("Dead Bug 3 × 10", "Dead bug 3 × 10"),
+      ],
+    }
+  if (phase === "build")
+    return {
+      A: [
+        novice
+          ? t("Goblet Squat 3 × 8, schwerer werdend", "Goblet squat 3 × 8, getting heavier")
+          : t("Kniebeuge mit Langhantel 4 × 5 (schwer, 2 Wdh. Reserve)", "Barbell back squat 4 × 5 (heavy, 2 reps in reserve)"),
+        t("Bulgarian Split Squat 3 × 6 pro Seite, mit Gewicht", "Bulgarian split squat 3 × 6 per side, weighted"),
+        t("Einbeiniges Wadenheben mit Gewicht 3 × 8", "Single-leg calf raise, weighted, 3 × 8"),
+        t("Pogo Jumps 3 × 20 Bodenkontakte", "Pogo jumps 3 × 20 contacts"),
+      ],
+      B: [
+        novice
+          ? t("Rumänisches Kreuzheben 3 × 8, schwerer werdend", "Romanian deadlift 3 × 8, getting heavier")
+          : t("Kreuzheben (Trap Bar) 4 × 5 (schwer, 2 Wdh. Reserve)", "Trap bar deadlift 4 × 5 (heavy, 2 reps in reserve)"),
+        t("Step-up mit Gewicht 3 × 6 pro Seite", "Weighted step-up 3 × 6 per side"),
+        t("Box Jumps 3 × 5, sanft landen", "Box jumps 3 × 5, land softly"),
+        t("Copenhagen Plank 3 × 20 s pro Seite", "Copenhagen plank 3 × 20 s per side"),
+      ],
+    }
+  if (phase === "specific")
+    return {
+      A: [
+        novice ? t("Goblet Squat 3 × 6, schwer", "Goblet squat 3 × 6, heavy") : t("Kniebeuge 3 × 4 (schwer)", "Back squat 3 × 4 (heavy)"),
+        t("Step-down, 4 s absenken, 3 × 8 pro Seite", "Step-down, 4 s lowering, 3 × 8 per side"),
+        t("Einbeiniges Wadenheben mit Gewicht 3 × 8", "Single-leg calf raise, weighted, 3 × 8"),
+        t("Sprungläufe bergauf 4 × 20 m", "Uphill bounding 4 × 20 m"),
+      ],
+      B: [
+        t("Einbeiniges Kreuzheben mit Gewicht 3 × 6 pro Seite", "Weighted single-leg deadlift 3 × 6 per side"),
+        t("Bulgarian Split Squat 2 × 6 pro Seite", "Bulgarian split squat 2 × 6 per side"),
+        t("Nordic Hamstring Curl (mit Hilfe) 3 × 4", "Assisted Nordic hamstring curl 3 × 4"),
+        t("Seitstütz 3 × 40 s pro Seite", "Side plank 3 × 40 s per side"),
+      ],
+    }
+  return null
+}
+
+/* ------------------------------------------------------------------ */
+/* Plan                                                                */
+/* ------------------------------------------------------------------ */
+
+export function generatePlan(input: PlanInput): TrainingPlan {
+  const { t } = texts(input.lang)
+  const L = levelOf(input.weeklyKm)
+  if (L < 0) throw new PlanError("invalid_level")
+  const c: Ctx = { t, L, terrain: input.terrain, lang: input.lang }
+
+  const start = startMonday(input.today ?? todayVienna())
+  const n = Math.floor((toDate(CAMP_WEEK_MONDAY).getTime() - toDate(start).getTime()) / (7 * DAY_MS))
+  if (n < 1) throw new PlanError("too_late")
+
+  const runDays = clamp(Math.round(input.runDays), 3, MAX_DAYS[L])
+  const pace = PACE[L]
+  const peak = PEAK_MIN[L]
+  const growth = input.experience === "lt1" ? 0.06 : 0.08
+  const minEasy = L === 0 ? 20 : 25
+  const maxEasy = L >= 3 ? 80 : 70
+  const longShare = L <= 1 ? 0.42 : 0.38
+
+  const layout = phaseLayout(n)
+  const weeks: PlanWeek[] = []
+
+  let lastLoadVol = Math.min(Math.max(MID_KM[L] * pace, runDays * minEasy + 20), peak)
+  let lastLong = clamp(r5(Math.max(input.longestRunKm, 0) * pace), 30, LONG_CAP[L])
+  let peakMinutes = 0
+  let longestLongRun = 0
+  const loadIdx: Record<string, number> = {}
+  let cycle = 0
+
+  const baseLen = layout.filter((x) => x === "base").length
+
+  for (let i = 0; i < n; i++) {
+    const phase = layout[i]
+    const weekStart = addDays(start, i * 7)
+    // Entlastung jede 4. Woche je Phase, aber nicht direkt vor dem Taper
+    if (i > 0 && layout[i - 1] !== phase) cycle = 0
+    cycle++
+    const deload = phase !== "taper" && cycle === 4 && i !== n - 2
+    if (cycle >= 4) cycle = 0
+
+    let vol: number
+    let long: number
+    if (phase === "taper") {
+      vol = lastLoadVol * 0.6
+      long = Math.max(45, r5(lastLong * 0.6))
+    } else if (deload) {
+      vol = lastLoadVol * 0.7
+      long = Math.max(30, r5(lastLong * 0.75))
+    } else {
+      // In der Grundlage steigt die Obergrenze gleichmäßig, damit der Umfang nicht früh stagniert
+      const cap = phase === "base" && baseLen > 0 ? peak * (0.6 + (0.2 * (i + 1)) / baseLen) : peak * PHASE_CAP[phase]
+      vol = i === 0 ? lastLoadVol : Math.min(lastLoadVol * (1 + growth), Math.max(cap, lastLoadVol))
+      // Langer Lauf: höchstens 10 % über dem bisher längsten (Frandsen et al. 2025)
+      const longCap = LONG_CAP[L] * LONG_PHASE_CAP[phase]
+      const grown = i === 0 ? lastLong : Math.floor(lastLong * 1.1)
+      long = Math.max(30, Math.min(grown, r5(longCap), Math.round(vol * longShare)))
+      // nicht kürzer werden lassen als bisher, wenn es der Umfang erlaubt
+      if (long < lastLong && lastLong <= vol * longShare) long = lastLong
+      lastLoadVol = vol
+      lastLong = long
+    }
+
+    const sessions: Session[] = []
+    const add = (day: number, kind: SessionKind, w: Workout) =>
+      sessions.push({ day, kind, title: w.title, detail: w.detail, minutes: w.minutes })
+
+    if (phase === "taper") {
+      add(1, "quality", {
+        title: t("Kurz und knackig", "Short and sharp"),
+        detail: t(
+          "4 × 2 min zügig (RPE 8), 2 min locker traben. 15 min ein-, 10 min auslaufen. Die Beine sollen sich danach frisch anfühlen.",
+          "4 × 2 min brisk (RPE 8), 2 min easy jog. 15 min warm-up, 10 min cool-down. Your legs should feel fresh afterwards.",
+        ),
+        minutes: 41,
+      })
+      add(3, "easy", {
+        title: t("Locker mit Steigerungen", "Easy run with strides"),
+        detail: t("30 min locker, am Ende 4 × 20 s Steigerungen.", "30 min easy, finish with 4 × 20 s strides."),
+        minutes: 32,
+      })
+      add(5, "long", longRun(c, long, "taper"))
+      if (runDays >= 4) add(6, "easy", easyRun(c, 30, "specific"))
+      if (runDays >= 5) add(0, "easy", easyRun(c, 30, "specific"))
+      if (runDays >= 6) add(2, "recovery", recoveryRun(c, 20))
+      add(1, "strength", { title: t("Kraft A, 2 leichte Sätze", "Strength A, 2 light sets"), detail: "", minutes: 0 })
+    } else {
+      const li = deload ? -1 : (loadIdx[phase] = (loadIdx[phase] ?? -1) + 1)
+      const q: Workout = deload
+        ? stridesDeload(c, phase === "specific")
+        : phase === "base"
+          ? baseWorkout(c, li)
+          : phase === "build"
+            ? buildWorkout(c, li)
+            : specificWorkout(c, li)
+
+      const withQ2 = !deload && L >= 3 && runDays >= 5 && (phase === "build" || phase === "specific")
+      const withB2B = !deload && phase === "specific" && runDays >= 4 && L >= 1
+      const b2bMin = withB2B ? Math.max(45, r5(long * 0.6)) : 0
+      const q2 = withQ2 ? secondQuality(c, phase) : null
+
+      // freie Tage für lockere Läufe
+      const easyDays: { day: number; weight: number; recovery?: boolean }[] = [{ day: 3, weight: 1 }]
+      if (runDays >= 4 && !withB2B) easyDays.push({ day: 6, weight: 1 })
+      if (runDays >= 5) easyDays.push({ day: 0, weight: 1 })
+      if (runDays >= 6) easyDays.push({ day: 2, weight: 0.6, recovery: true })
+      if (withQ2) easyDays.splice(0, 1) // Donnerstag wird zweite Qualität
+
+      const restVol = vol - long - b2bMin - q.minutes - (q2?.minutes ?? 0)
+      const wsum = easyDays.reduce((s, d) => s + d.weight, 0)
+
+      add(1, "quality", q)
+      if (q2) add(3, "quality2", q2)
+      for (const d of easyDays) {
+        const min = clamp(r5(wsum ? (restVol * d.weight) / wsum : minEasy), d.recovery ? 20 : minEasy, d.recovery ? 40 : maxEasy)
+        add(d.day, d.recovery ? "recovery" : "easy", d.recovery ? recoveryRun(c, min) : easyRun(c, min, phase))
+      }
+      add(5, "long", longRun(c, long, phase))
+      if (withB2B) add(6, "b2b", backToBack(c, b2bMin))
+
+      // Kraft: an harten Tagen, damit lockere Tage locker bleiben (Erklärung steht einmal in der Mail)
+      if (deload) {
+        add(1, "strength", { title: t("Kraft A, halbe Sätze", "Strength A, half the sets"), detail: "", minutes: 0 })
+      } else {
+        add(1, "strength", { title: t("Kraft A", "Strength A"), detail: "", minutes: 0 })
+        add(3, "strength", { title: t("Kraft B", "Strength B"), detail: "", minutes: 0 })
+      }
+    }
+
+    sessions.sort((a, b) => a.day - b.day || (a.kind === "strength" ? 1 : 0) - (b.kind === "strength" ? 1 : 0))
+    const runMinutes = sessions.reduce((s, x) => s + x.minutes, 0)
+    if (!deload && phase !== "taper") peakMinutes = Math.max(peakMinutes, runMinutes)
+    longestLongRun = Math.max(longestLongRun, long)
+    weeks.push({ number: i + 1, start: weekStart, phase, deload, runMinutes, sessions })
+  }
+
+  // Camp-Woche
+  const campSessions: Session[] = [
+    {
+      day: 0,
+      kind: "easy",
+      title: t("Locker mit Steigerungen", "Easy run with strides"),
+      detail: t("25-30 min locker, 4 × 20 s Steigerungen. Danach nur noch packen.", "25-30 min easy, 4 × 20 s strides. Then just pack."),
+      minutes: 30,
+    },
+    {
+      day: 1,
+      kind: "rest",
+      title: t("Anreise", "Travel"),
+      detail: t("Ruhetag oder 15 min Auslockern nach der Anreise.", "Rest day or a 15 min shake-out after travelling."),
+      minutes: 0,
+    },
+    {
+      day: 2,
+      kind: "camp",
+      title: t("Mountaincamp", "Mountaincamp"),
+      detail: t(
+        "18. bis 22. August in Hochkrimml. Die Captains teilen die Gruppen nach Tempo ein. Wähle am ersten Tag lieber die ruhigere Gruppe.",
+        "18 to 22 August in Hochkrimml. The Captains split the groups by pace. On day one, pick the calmer group.",
+      ),
+      minutes: 0,
+    },
+  ]
+  weeks.push({ number: n + 1, start: CAMP_WEEK_MONDAY, phase: "camp", deload: false, runMinutes: 30, sessions: campSessions })
+
+  /* Phasen-Übersicht */
+  const names: Record<Phase, string> = {
+    base: t("Grundlage", "Base"),
+    build: t("Aufbau", "Build"),
+    specific: t("Spezifisch", "Specific"),
+    taper: t("Taper", "Taper"),
+    camp: t("Camp-Woche", "Camp week"),
+  }
+  const goals: Record<Phase, string> = {
+    base: t(
+      "Umfang langsam steigern, fast alles locker. Dazu Fahrtspiel, kurze Bergsprints und etwas Tempo. Im Kraftraum legst du das Fundament.",
+      "Build volume slowly, almost everything easy. Add fartlek, short hill sprints and some tempo. In the gym you lay the foundation.",
+    ),
+    build: t(
+      "Weniger mittelhart, dafür einmal pro Woche richtig hart. Bergintervalle und Intervalle heben deine Sauerstoffaufnahme. Kraft wird schwer, dazu kommen Sprünge.",
+      "Less moderate work, one properly hard session per week instead. Hill intervals and intervals raise your aerobic ceiling. Strength gets heavy, jumps are added.",
+    ),
+    specific: t(
+      "Training wie im Camp: lange Anstiege, Bergab-Training und zwei lange Tage am Stück. Kraft wird gehalten, mit Fokus auf das Bremsen bergab.",
+      "Train like the camp: long climbs, downhill work and two long days in a row. Strength is maintained, with a focus on braking downhill.",
+    ),
+    taper: t(
+      "Umfang runter, ein kurzer zügiger Reiz bleibt. Du kommst frisch an.",
+      "Volume down, one short brisk session stays. You arrive fresh.",
+    ),
+    camp: t("Ankommen, laufen, genießen.", "Arrive, run, enjoy."),
+  }
+  const phases: PhaseInfo[] = []
+  for (const w of weeks) {
+    const last = phases[phases.length - 1]
+    if (last && last.phase === w.phase) {
+      last.weeks++
+      last.to = addDays(w.start, 6)
+    } else {
+      phases.push({
+        phase: w.phase,
+        name: names[w.phase],
+        weeks: 1,
+        from: w.start,
+        to: addDays(w.start, 6),
+        goal: goals[w.phase],
+        strength: strengthPrograms(c, w.phase, input.strength),
+      })
+    }
+  }
+  const campPhase = phases.find((p) => p.phase === "camp")
+  if (campPhase) campPhase.to = CAMP_END
+
+  /* Hinweise */
+  const notes: string[] = []
+  if (runDays < input.runDays)
+    notes.push(
+      t(
+        `Du hast ${input.runDays} Lauftage angegeben. Bei deinem aktuellen Umfang planen wir mit ${runDays}. Mehr Tage bringen erst etwas, wenn der Umfang gewachsen ist. An freien Tagen gehen Radfahren, Wandern oder Schwimmen.`,
+        `You chose ${input.runDays} running days. At your current volume we plan with ${runDays}. More days only pay off once your volume has grown. On free days, cycling, hiking or swimming work well.`,
+      ),
+    )
+  if (L === 0)
+    notes.push(
+      t(
+        "Gehpausen sind Teil des Trainings. Wenn die Anstrengung über RPE 4 steigt, geh eine Minute.",
+        "Walk breaks are part of the training. When effort rises above RPE 4, walk for a minute.",
+      ),
+    )
+  const startMonth = toDate(start).getUTCMonth()
+  if (layout[0] === "base" && (startMonth >= 10 || startMonth <= 2))
+    notes.push(
+      t(
+        "Winter: Langlaufen oder Skitouren können lockere Läufe nach Zeit 1:1 ersetzen. Der lange Lauf und die Intervalle bleiben Laufen.",
+        "Winter: cross-country skiing or ski touring can replace easy runs 1:1 by time. Keep the long run and the intervals as running.",
+      ),
+    )
+  if (input.terrain === "flat")
+    notes.push(
+      t(
+        "Ohne Berge in der Nähe: Treppenhäuser, Brückenrampen und Laufband mit Steigung ersetzen die Anstiege. Für das Bergab-Training reichen Treppen.",
+        "No mountains nearby: stairwells, bridge ramps and an incline treadmill replace the climbs. Stairs are enough for downhill training.",
+      ),
+    )
+  if (input.strength === "none")
+    notes.push(
+      t(
+        "Neu im Kraftraum: Technik vor Gewicht. Wähle die Last so, dass 2-3 Wiederholungen in Reserve bleiben. Schwere Lasten erst, wenn die Bewegung sitzt.",
+        "New to the gym: technique before load. Pick weights that leave 2-3 reps in reserve. Go heavy only once the movement is solid.",
+      ),
+    )
+
+  return { input, startDate: start, runDays, peakMinutes, longestLongRun, weeks, phases, notes }
+}

@@ -1,4 +1,4 @@
-import { jsonb, pgTable, serial, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core"
+import { boolean, jsonb, pgTable, serial, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core"
 
 export const earlyBirdSignups = pgTable("early_bird_signups", {
   id: serial("id").primaryKey(),
@@ -26,3 +26,13 @@ export const leads = pgTable(
   },
   (t) => ({ emailInterest: uniqueIndex("leads_email_interest").on(t.email, t.interest) }),
 )
+
+/** Angeforderte Trainingspläne (Antworten aus dem Formular, ohne Namen) */
+export const trainingPlanRequests = pgTable("training_plan_requests", {
+  id: serial("id").primaryKey(),
+  email: text("email").notNull(),
+  locale: text("locale"),
+  answers: jsonb("answers").notNull(),
+  sent: boolean("sent").notNull().default(false),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+})

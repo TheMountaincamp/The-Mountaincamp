@@ -7,13 +7,14 @@ import { motion, AnimatePresence } from "framer-motion"
 import { Menu, X } from "lucide-react"
 import { useLanguage } from "@/contexts/language-context"
 import LanguageSwitcher from "@/app/components/language-switcher"
+import { tx } from "@/app/lib/texts"
 
 interface SiteHeaderProps {
   transparent?: boolean
 }
 
 export default function SiteHeader({ transparent = true }: SiteHeaderProps) {
-  const { t } = useLanguage()
+  const { t, language } = useLanguage()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   const handleMenuToggle = () => {
@@ -25,6 +26,7 @@ export default function SiteHeader({ transparent = true }: SiteHeaderProps) {
     { key: "experience", href: "/#experience", label: t("experience") },
     { key: "house", href: "/house", label: t("house") },
     { key: "trails", href: "/trails", label: t("trails") },
+    { key: "trainingsplan", href: "/trainingsplan", label: tx(language, "nav.trainingsplan", "Trainingsplan", "Training plan"), wideOnly: true },
     { key: "testimonials", href: "/#testimonials", label: t("testimonials") },
     { key: "transport", href: "/bus-departures", label: "Transport" },
   ]
@@ -56,7 +58,7 @@ export default function SiteHeader({ transparent = true }: SiteHeaderProps) {
               <Link
                 key={item.key}
                 href={item.href}
-                className="text-sm font-medium uppercase hover:text-primary transition-colors text-white whitespace-nowrap"
+                className={`text-sm font-medium uppercase hover:text-primary transition-colors text-white whitespace-nowrap ${"wideOnly" in item && item.wideOnly ? "hidden lg:inline" : ""}`}
               >
                 {item.label}
               </Link>

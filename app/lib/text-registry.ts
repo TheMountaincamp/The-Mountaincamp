@@ -10,5 +10,6 @@ export const TEXT_PAGES: { id: string; label: string; href: string }[] = [
   { id: "anreise", label: "Anreise", href: "/bus-departures" },
   { id: "haus", label: "Haus", href: "/house" },
   { id: "trails", label: "Trails", href: "/trails" },
+  { id: "trainingsplan", label: "Trainingsplan", href: "/trainingsplan" },
   { id: "allgemein", label: "Allgemein", href: "/" },
 ]
