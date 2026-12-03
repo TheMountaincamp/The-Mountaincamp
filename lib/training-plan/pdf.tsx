@@ -1,9 +1,28 @@
+/** @jsxRuntime classic */
+/** @jsx h */
+/** @jsxFrag Frag */
 import fs from "node:fs"
 import path from "node:path"
-import React from "react"
+import * as BundledReact from "react"
 import { Document, Image, Page, StyleSheet, Text, View, renderToBuffer } from "@react-pdf/renderer"
 import { fmtMinutes, type PlanWeek, type TrainingPlan } from "./generator"
 import { copyFor, DAYS, fmtDate, SOURCES } from "./email"
+
+// Next.js 14 bündelt im Server-Code eine eigene React-Version. @react-pdf/renderer
+// läuft als externes Paket mit der React-Version aus node_modules. Die Elemente
+// müssen von derselben React-Instanz stammen, sonst erkennt react-pdf sie nicht.
+const NodeReact: typeof BundledReact = (() => {
+  try {
+    // eslint-disable-next-line no-eval
+    return eval("require")("react")
+  } catch {
+    return BundledReact
+  }
+})()
+const h = NodeReact.createElement
+const Frag = NodeReact.Fragment
+void h
+void Frag
 
 const ORANGE = "#FF6F3D"
 const BLACK = "#141414"
