@@ -48,6 +48,14 @@
   "en": "Keep me updated"
  },
  {
+  "key": "nav.trainingsplan",
+  "page": "allgemein",
+  "section": "Navigation",
+  "order": 99,
+  "de": "Trainingsplan",
+  "en": "Training plan"
+ },
+ {
   "key": "anreise.mountaincamp-bus-vor-den-bergen-in",
   "page": "anreise",
   "section": "Kopfbereich",
@@ -2838,5 +2846,437 @@
   "order": 5,
   "de": "Nimm deinen Müll wieder mit",
   "en": "Pack out what you pack in"
+ },
+ {
+  "key": "trainingsplan.seite.heroTitle",
+  "page": "trainingsplan",
+  "section": "Kopfbereich",
+  "order": 1,
+  "de": "Trainingsplan",
+  "en": "Training plan"
+ },
+ {
+  "key": "trainingsplan.seite.heroSubtitle",
+  "page": "trainingsplan",
+  "section": "Kopfbereich",
+  "order": 1,
+  "de": "Dein Plan bis zum Mountaincamp. Passend zu deinem Niveau, kostenlos per Mail.",
+  "en": "Your plan up to Mountaincamp. Matched to your level, free by email."
+ },
+ {
+  "key": "trainingsplan.seite.introTitle",
+  "page": "trainingsplan",
+  "section": "Einleitung",
+  "order": 2,
+  "de": "Vorbereitet in die Berge",
+  "en": "Ready for the mountains"
+ },
+ {
+  "key": "trainingsplan.seite.introText",
+  "page": "trainingsplan",
+  "section": "Einleitung",
+  "order": 2,
+  "de": "Fünf Tage Trailrunning in Hochkrimml sind etwas anderes als die Runde im Park. Der Plan bringt dich Woche für Woche dorthin: lockere Läufe für die Grundlage, Intervalle für den Motor, Krafttraining für Anstiege und Abstiege.",
+  "en": "Five days of trail running in Hochkrimml are different from a loop in the park. This plan gets you there week by week: easy runs for your base, intervals for your engine, strength training for the climbs and descents."
+ },
+ {
+  "key": "trainingsplan.seite.pillars.0.title",
+  "page": "trainingsplan",
+  "section": "Einleitung",
+  "order": 2,
+  "de": "Grundlage",
+  "en": "Base"
+ },
+ {
+  "key": "trainingsplan.seite.pillars.0.text",
+  "page": "trainingsplan",
+  "section": "Einleitung",
+  "order": 2,
+  "de": "Rund 80 % locker. Der lange Lauf wächst kontrolliert und nie mehr als 10 % über deinen längsten Lauf der letzten 30 Tage.",
+  "en": "Around 80 % easy. Your long run grows in a controlled way and never more than 10 % beyond your longest run of the past 30 days."
+ },
+ {
+  "key": "trainingsplan.seite.pillars.1.title",
+  "page": "trainingsplan",
+  "section": "Einleitung",
+  "order": 2,
+  "de": "Intervalle",
+  "en": "Intervals"
+ },
+ {
+  "key": "trainingsplan.seite.pillars.1.text",
+  "page": "trainingsplan",
+  "section": "Einleitung",
+  "order": 2,
+  "de": "Fahrtspiel und Tempo im Winter, Bergintervalle im Frühjahr, lange Anstiege und Bergab-Training im Sommer.",
+  "en": "Fartlek and tempo in winter, hill intervals in spring, long climbs and downhill training in summer."
+ },
+ {
+  "key": "trainingsplan.seite.pillars.2.title",
+  "page": "trainingsplan",
+  "section": "Einleitung",
+  "order": 2,
+  "de": "Kraft",
+  "en": "Strength"
+ },
+ {
+  "key": "trainingsplan.seite.pillars.2.text",
+  "page": "trainingsplan",
+  "section": "Einleitung",
+  "order": 2,
+  "de": "Zwei kurze Einheiten pro Woche. Schwere Grundübungen und Sprünge, angepasst an deine Erfahrung.",
+  "en": "Two short sessions per week. Heavy basic lifts and jumps, adapted to your experience."
+ },
+ {
+  "key": "trainingsplan.seite.formTitle",
+  "page": "trainingsplan",
+  "section": "Formular",
+  "order": 3,
+  "de": "Plan anfordern",
+  "en": "Get your plan"
+ },
+ {
+  "key": "trainingsplan.seite.formSubtitle",
+  "page": "trainingsplan",
+  "section": "Formular",
+  "order": 3,
+  "de": "Sechs Fragen, eine Minute. Der Plan kommt direkt in dein Postfach.",
+  "en": "Six questions, one minute. The plan goes straight to your inbox."
+ },
+ {
+  "key": "trainingsplan.seite.firstName",
+  "page": "trainingsplan",
+  "section": "Formular",
+  "order": 3,
+  "de": "Vorname",
+  "en": "First name"
+ },
+ {
+  "key": "trainingsplan.seite.email",
+  "page": "trainingsplan",
+  "section": "Formular",
+  "order": 3,
+  "de": "E-Mail",
+  "en": "Email"
+ },
+ {
+  "key": "trainingsplan.seite.weeklyKm",
+  "page": "trainingsplan",
+  "section": "Formular",
+  "order": 3,
+  "de": "Wie viele Kilometer läufst du aktuell pro Woche?",
+  "en": "How many kilometres do you currently run per week?"
+ },
+ {
+  "key": "trainingsplan.seite.longestRun",
+  "page": "trainingsplan",
+  "section": "Formular",
+  "order": 3,
+  "de": "Dein längster Lauf in den letzten 30 Tagen (km)",
+  "en": "Your longest run in the past 30 days (km)"
+ },
+ {
+  "key": "trainingsplan.seite.longestRunHint",
+  "page": "trainingsplan",
+  "section": "Formular",
+  "order": 3,
+  "de": "Noch keinen? Trag 0 ein.",
+  "en": "None yet? Enter 0."
+ },
+ {
+  "key": "trainingsplan.seite.runDays",
+  "page": "trainingsplan",
+  "section": "Formular",
+  "order": 3,
+  "de": "An wie vielen Tagen pro Woche kannst du laufen?",
+  "en": "How many days per week can you run?"
+ },
+ {
+  "key": "trainingsplan.seite.experience",
+  "page": "trainingsplan",
+  "section": "Formular",
+  "order": 3,
+  "de": "Wie lange läufst du schon regelmäßig?",
+  "en": "How long have you been running regularly?"
+ },
+ {
+  "key": "trainingsplan.seite.experienceOptions.0",
+  "page": "trainingsplan",
+  "section": "Formular",
+  "order": 3,
+  "de": "Unter 1 Jahr",
+  "en": "Less than 1 year"
+ },
+ {
+  "key": "trainingsplan.seite.experienceOptions.1",
+  "page": "trainingsplan",
+  "section": "Formular",
+  "order": 3,
+  "de": "1 bis 3 Jahre",
+  "en": "1 to 3 years"
+ },
+ {
+  "key": "trainingsplan.seite.experienceOptions.2",
+  "page": "trainingsplan",
+  "section": "Formular",
+  "order": 3,
+  "de": "Über 3 Jahre",
+  "en": "More than 3 years"
+ },
+ {
+  "key": "trainingsplan.seite.strength",
+  "page": "trainingsplan",
+  "section": "Formular",
+  "order": 3,
+  "de": "Hast du schon Krafttraining gemacht?",
+  "en": "Have you done strength training before?"
+ },
+ {
+  "key": "trainingsplan.seite.strengthOptions.0",
+  "page": "trainingsplan",
+  "section": "Formular",
+  "order": 3,
+  "de": "Nie",
+  "en": "Never"
+ },
+ {
+  "key": "trainingsplan.seite.strengthOptions.1",
+  "page": "trainingsplan",
+  "section": "Formular",
+  "order": 3,
+  "de": "Ab und zu",
+  "en": "Now and then"
+ },
+ {
+  "key": "trainingsplan.seite.strengthOptions.2",
+  "page": "trainingsplan",
+  "section": "Formular",
+  "order": 3,
+  "de": "Regelmäßig",
+  "en": "Regularly"
+ },
+ {
+  "key": "trainingsplan.seite.terrain",
+  "page": "trainingsplan",
+  "section": "Formular",
+  "order": 3,
+  "de": "Wo trainierst du meistens?",
+  "en": "Where do you usually train?"
+ },
+ {
+  "key": "trainingsplan.seite.terrainOptions.0",
+  "page": "trainingsplan",
+  "section": "Formular",
+  "order": 3,
+  "de": "In den Bergen",
+  "en": "In the mountains"
+ },
+ {
+  "key": "trainingsplan.seite.terrainOptions.1",
+  "page": "trainingsplan",
+  "section": "Formular",
+  "order": 3,
+  "de": "Im Hügelland",
+  "en": "In hilly terrain"
+ },
+ {
+  "key": "trainingsplan.seite.terrainOptions.2",
+  "page": "trainingsplan",
+  "section": "Formular",
+  "order": 3,
+  "de": "Im Flachen",
+  "en": "On flat ground"
+ },
+ {
+  "key": "trainingsplan.seite.health",
+  "page": "trainingsplan",
+  "section": "Formular",
+  "order": 3,
+  "de": "Ich bin gesund und darf Sport treiben. Der Plan ersetzt keine ärztliche Beratung.",
+  "en": "I am healthy and fit for exercise. This plan does not replace medical advice."
+ },
+ {
+  "key": "trainingsplan.seite.newsletter",
+  "page": "trainingsplan",
+  "section": "Formular",
+  "order": 3,
+  "de": "Ich möchte gelegentlich Neuigkeiten vom Mountaincamp per Mail bekommen. Abmelden geht jederzeit.",
+  "en": "I would like to receive occasional Mountaincamp news by email. Unsubscribe at any time."
+ },
+ {
+  "key": "trainingsplan.seite.privacy",
+  "page": "trainingsplan",
+  "section": "Formular",
+  "order": 3,
+  "de": "Wir nutzen deine Angaben, um dir den Plan zu schicken. Mehr dazu in der",
+  "en": "We use your details to send you the plan. More in our"
+ },
+ {
+  "key": "trainingsplan.seite.privacyLink",
+  "page": "trainingsplan",
+  "section": "Formular",
+  "order": 3,
+  "de": "Datenschutzerklärung",
+  "en": "privacy policy"
+ },
+ {
+  "key": "trainingsplan.seite.submit",
+  "page": "trainingsplan",
+  "section": "Formular",
+  "order": 3,
+  "de": "Plan per Mail schicken",
+  "en": "Email me my plan"
+ },
+ {
+  "key": "trainingsplan.seite.submitting",
+  "page": "trainingsplan",
+  "section": "Formular",
+  "order": 3,
+  "de": "Plan wird erstellt",
+  "en": "Building your plan"
+ },
+ {
+  "key": "trainingsplan.seite.success",
+  "page": "trainingsplan",
+  "section": "Formular",
+  "order": 3,
+  "de": "Dein Plan ist unterwegs. Schau in dein Postfach und zur Sicherheit auch in den Spam-Ordner.",
+  "en": "Your plan is on its way. Check your inbox, and your spam folder just in case."
+ },
+ {
+  "key": "trainingsplan.seite.errorRequired",
+  "page": "trainingsplan",
+  "section": "Formular",
+  "order": 3,
+  "de": "Bitte beantworte alle Fragen und bestätige den Gesundheitshinweis.",
+  "en": "Please answer all questions and confirm the health note."
+ },
+ {
+  "key": "trainingsplan.seite.errorRate",
+  "page": "trainingsplan",
+  "section": "Formular",
+  "order": 3,
+  "de": "Du hast heute schon mehrere Pläne angefordert. Versuch es morgen wieder.",
+  "en": "You have already requested several plans today. Please try again tomorrow."
+ },
+ {
+  "key": "trainingsplan.seite.errorTooLate",
+  "page": "trainingsplan",
+  "section": "Formular",
+  "order": 3,
+  "de": "Das Camp 2027 steht kurz bevor. Für einen Plan ist es zu spät, aber wir sehen uns auf dem Trail.",
+  "en": "Camp 2027 is just around the corner. It is too late for a plan, but see you on the trail."
+ },
+ {
+  "key": "trainingsplan.seite.errorGeneric",
+  "page": "trainingsplan",
+  "section": "Formular",
+  "order": 3,
+  "de": "Das hat nicht geklappt. Versuch es noch einmal oder schreib uns an hello@themountaincamp.de.",
+  "en": "That did not work. Please try again or write to hello@themountaincamp.de."
+ },
+ {
+  "key": "trainingsplan.seite.basisTitle",
+  "page": "trainingsplan",
+  "section": "Grundlagen",
+  "order": 4,
+  "de": "Worauf der Plan basiert",
+  "en": "What the plan is based on"
+ },
+ {
+  "key": "trainingsplan.seite.basis.0",
+  "page": "trainingsplan",
+  "section": "Grundlagen",
+  "order": 4,
+  "de": "Lockeres Training macht den Großteil aus. Erst mit etwas Tempo, ab dem Frühjahr mit wenigen, dafür harten Einheiten.",
+  "en": "Easy training makes up most of the work. First with some tempo, then from spring with few but hard sessions."
+ },
+ {
+  "key": "trainingsplan.seite.basis.1",
+  "page": "trainingsplan",
+  "section": "Grundlagen",
+  "order": 4,
+  "de": "Große Sprünge in einer einzelnen Einheit erhöhen das Verletzungsrisiko. Deshalb wächst der lange Lauf in kleinen Schritten.",
+  "en": "Big jumps in a single session raise injury risk. That is why your long run grows in small steps."
+ },
+ {
+  "key": "trainingsplan.seite.basis.2",
+  "page": "trainingsplan",
+  "section": "Grundlagen",
+  "order": 4,
+  "de": "Schweres Krafttraining und Sprünge zusammen verbessern Laufökonomie und Leistung.",
+  "en": "Heavy strength work and jumps combined improve running economy and performance."
+ },
+ {
+  "key": "trainingsplan.seite.basis.3",
+  "page": "trainingsplan",
+  "section": "Grundlagen",
+  "order": 4,
+  "de": "Wer früh bergab trainiert, hat später weniger Muskelschäden. Genau das brauchst du für fünf Tage Abstiege.",
+  "en": "Training downhill early means less muscle damage later. That is what five days of descents require."
+ },
+ {
+  "key": "trainingsplan.seite.basis.4",
+  "page": "trainingsplan",
+  "section": "Grundlagen",
+  "order": 4,
+  "de": "Drei Wochen Belastung, eine Woche Entlastung. Zwei lange Tage am Stück im Sommer. Eine ruhige Woche vor dem Camp.",
+  "en": "Three weeks of load, one recovery week. Two long days in a row in summer. A calm week before the camp."
+ },
+ {
+  "key": "trainingsplan.seite.basisSources",
+  "page": "trainingsplan",
+  "section": "Grundlagen",
+  "order": 4,
+  "de": "Die Studien dazu stehen am Ende deiner Mail.",
+  "en": "The studies behind it are listed at the end of your email."
+ },
+ {
+  "key": "trainingsplan.seite.ctaTitle",
+  "page": "trainingsplan",
+  "section": "Tickets",
+  "order": 5,
+  "de": "Noch kein Ticket?",
+  "en": "No ticket yet?"
+ },
+ {
+  "key": "trainingsplan.seite.ctaText",
+  "page": "trainingsplan",
+  "section": "Tickets",
+  "order": 5,
+  "de": "Das Mountaincamp findet vom 18. bis 22. August 2027 in Hochkrimml statt. Für alle Leistungsniveaus.",
+  "en": "Mountaincamp takes place from 18 to 22 August 2027 in Hochkrimml. For every level."
+ },
+ {
+  "key": "trainingsplan.seite.ctaButton",
+  "page": "trainingsplan",
+  "section": "Tickets",
+  "order": 5,
+  "de": "Zu den Tickets",
+  "en": "Get your ticket"
+ },
+ {
+  "key": "trainingsplan.seite.home",
+  "page": "trainingsplan",
+  "section": "Footer",
+  "order": 6,
+  "de": "Home",
+  "en": "Home"
+ },
+ {
+  "key": "trainingsplan.seite.imprint",
+  "page": "trainingsplan",
+  "section": "Footer",
+  "order": 6,
+  "de": "Impressum",
+  "en": "Imprint"
+ },
+ {
+  "key": "trainingsplan.seite.privacyPolicy",
+  "page": "trainingsplan",
+  "section": "Footer",
+  "order": 6,
+  "de": "Datenschutz",
+  "en": "Privacy"
  }
 ]

@@ -7,6 +7,7 @@ export const LEAD_INTERESTS = {
   waitlist: "Warteliste Community Camp",
   performance: "Performance Camp",
   adventure: "Adventure",
+  trainingsplan: "Trainingsplan (Newsletter)",
 } as const
 
 export type LeadInterest = keyof typeof LEAD_INTERESTS

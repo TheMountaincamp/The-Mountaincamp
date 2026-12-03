@@ -12,6 +12,7 @@ const UPDATED = {
   house: "2026-11-01",
   bus: "2026-11-10",
   legal: "2026-11-11",
+  trainingsplan: "2026-12-03",
 }
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -21,6 +22,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ["/trails", UPDATED.trails, "monthly", 0.8],
     ["/house", UPDATED.house, "monthly", 0.8],
     ["/bus-departures", UPDATED.bus, "monthly", 0.7],
+    ["/trainingsplan", UPDATED.trainingsplan, "monthly", 0.7],
   ]
   const pairs = bilingual.flatMap(([path, lastModified, changeFrequency, priority]) => {
     const languages = languageAlternates(path)

@@ -1,5 +1,5 @@
 /** Seiten, die es zusätzlich unter /en gibt. Tickets und Rechtstexte haben nur eine URL. */
-export const EN_PATHS = ["/", "/trails", "/house", "/bus-departures"]
+export const EN_PATHS = ["/", "/trails", "/house", "/bus-departures", "/trainingsplan"]
 
 export function isEnPath(pathname: string | null | undefined) {
   return !!pathname && (pathname === "/en" || pathname.startsWith("/en/"))

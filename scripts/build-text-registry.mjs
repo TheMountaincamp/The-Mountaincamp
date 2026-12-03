@@ -171,6 +171,12 @@ const KEY_BLOCKS = [
   [/^tickets\.ticket-info\.(rooms|travel)/, "07", "Zimmer und Anreise"],
   [/^tickets\.ticket-info\.(cancel|agb)/, "08", "Storno"],
   [/^tickets\.ticket-info\.(faq)/, "8.5", "Kurz gefragt"],
+  [/^trainingsplan\.seite\.hero/, "01", "Kopfbereich"],
+  [/^trainingsplan\.seite\.(intro|pillars)/, "02", "Einleitung"],
+  [/^trainingsplan\.seite\.(home|imprint|privacyPolicy)$/, "06", "Footer"],
+  [/^trainingsplan\.seite\.(form|firstName|email|weeklyKm|longestRun|runDays|experience|strength|terrain|health|newsletter|privacy|submit|success|error)/, "03", "Formular"],
+  [/^trainingsplan\.seite\.basis/, "04", "Grundlagen"],
+  [/^trainingsplan\.seite\.cta/, "05", "Tickets"],
 ]
 
 const entries = []
@@ -236,7 +242,7 @@ if (tr && ts.isObjectLiteralExpression(tr.node)) {
   }
 }
 
-const PAGES = ["start", "tickets", "anreise", "haus", "trails", "allgemein"]
+const PAGES = ["start", "tickets", "anreise", "haus", "trails", "trainingsplan", "allgemein"]
 const result = entries
   .filter((e) => e.block?.order !== "skip")
   .map((e) => {
