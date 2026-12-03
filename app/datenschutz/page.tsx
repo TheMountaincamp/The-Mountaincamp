@@ -290,7 +290,7 @@ export default function DatenschutzPage() {
               Einwilligung wird der Pixel nicht geladen.
             </p>
             <p>
-              Der Pixel erfasst, welche Seiten Sie aufrufen, ob Sie sich für Ticket-Benachrichtigungen eintragen und ob
+              Der Pixel erfasst, welche Seiten Sie aufrufen, ob Sie sich für Ticket-Benachrichtigungen eintragen oder einen Trainingsplan anfordern und ob
               Sie unsere Ticketseite aufrufen oder auf einen Link zu unserer Buchungsseite klicken. Dabei werden insbesondere Ihre IP-Adresse,
               Browser- und Geräteinformationen sowie ein Cookie-Identifier an Meta übermittelt. Wir nutzen diese
               Informationen, um die Wirkung unserer Anzeigen auf Instagram und Facebook zu messen und Anzeigen an
@@ -320,6 +320,44 @@ export default function DatenschutzPage() {
               Rechtsgrundlage ist die Durchführung vorvertraglicher Maßnahmen und die Erfüllung des
               Buchungsvertrags (Art. 6 Abs. 1 lit. b DSGVO) sowie unser berechtigtes Interesse an einer
               reibungslosen Buchung direkt auf unserer Website (Art. 6 Abs. 1 lit. f DSGVO).
+            </p>
+
+            <p>
+              <strong>o Trainingsplan per Mail</strong>
+            </p>
+            <p>
+              Auf der Seite &quot;Trainingsplan&quot; können Sie sich kostenlos einen Trainingsplan zuschicken lassen.
+              Dafür verarbeiten wir Ihren Vornamen, Ihre Emailadresse und Ihre Angaben zum aktuellen Training (Kilometer
+              pro Woche, längster Lauf der letzten 30 Tage, Lauftage pro Woche, Lauferfahrung, Erfahrung mit
+              Krafttraining und bevorzugtes Gelände). Aus diesen Angaben wird der Plan automatisch nach festen Regeln
+              erstellt und als PDF an Ihre Emailadresse gesendet. Gesundheitsdaten fragen wir nicht ab.
+            </p>
+            <p>
+              Rechtsgrundlage ist die Erfüllung Ihrer Anfrage (Art. 6 Abs. 1 lit. b DSGVO). Ihre Emailadresse, Ihre
+              Angaben zum Training und den Zeitpunkt der Anfrage speichern wir, um Missbrauch zu verhindern (höchstens
+              drei Pläne pro Emailadresse und Tag) und um auszuwerten, für welche Leistungsniveaus der Plan genutzt wird
+              (Art. 6 Abs. 1 lit. f DSGVO). Ihren Vornamen speichern wir nicht. Diese Daten löschen wir automatisch nach
+              12 Monaten.
+            </p>
+            <p>
+              Wenn Sie im Formular zusätzlich das Häkchen für unseren Newsletter setzen, nutzen wir Ihre Emailadresse,
+              um Ihnen Trainingstipps sowie Informationen zu weiteren Mountaincamp Veranstaltungen und Gewinnspielen zu
+              senden. Rechtsgrundlage ist Ihre Einwilligung (Art. 6 Abs. 1 lit. a DSGVO). Sie können die Einwilligung
+              jederzeit über den Abmeldelink in jeder Mail oder per Mail an hello@themountaincamp.de widerrufen. Die
+              Rechtmäßigkeit der bis dahin erfolgten Verarbeitung bleibt davon unberührt. Nach dem Widerruf löschen wir
+              Ihre Emailadresse aus dem Newsletter-Verteiler.
+            </p>
+
+            <p>
+              <strong>o Emailversand über Brevo</strong>
+            </p>
+            <p>
+              Für den Versand des Trainingsplans und unserer Newsletter sowie für die Verwaltung unserer
+              Newsletter-Kontakte nutzen wir Brevo, einen Dienst der Sendinblue SAS, 17 rue Salneuve, 75017 Paris,
+              Frankreich. Dabei werden Ihre Emailadresse, gegebenenfalls Ihr Vorname, der Inhalt der Mail sowie
+              technische Daten zur Zustellung an Brevo übermittelt und dort in unserem Auftrag verarbeitet. Mit Brevo
+              besteht ein Vertrag über die Auftragsverarbeitung nach Art. 28 DSGVO. Die Daten werden auf Servern in der
+              Europäischen Union verarbeitet. Weitere Informationen: https://www.brevo.com/de/legal/privacypolicy/
             </p>
 
             {/* Additional sections would continue here */}

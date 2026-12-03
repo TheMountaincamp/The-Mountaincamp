@@ -35,6 +35,8 @@ export function ensureTables() {
           created_at timestamptz NOT NULL DEFAULT now()
         );
         CREATE INDEX IF NOT EXISTS training_plan_requests_email ON training_plan_requests (email, created_at);
+        -- Laut Datenschutzerklärung: Anfragen nach 12 Monaten löschen
+        DELETE FROM training_plan_requests WHERE created_at < now() - interval '12 months';
         DO $$ BEGIN
           IF to_regclass('public.early_bird_signups') IS NOT NULL THEN
             INSERT INTO leads (email, interest, source, created_at)

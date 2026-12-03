@@ -11,7 +11,7 @@ const UPDATED = {
   trails: "2026-11-01",
   house: "2026-11-01",
   bus: "2026-11-10",
-  legal: "2026-11-11",
+  legal: "2026-12-03",
   trainingsplan: "2026-12-03",
 }
 
