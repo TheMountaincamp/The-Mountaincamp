@@ -283,8 +283,8 @@ export default function TrainingPlanPage() {
 
       <div className="relative h-[50vh] min-h-[400px]">
         <Image
-          src="/images/mountain-trail-runner.jpeg"
-          alt={lang === "de" ? "Trailrunner auf einem Bergpfad" : "Trail runner on a mountain path"}
+          src="/images/summit-view.jpeg"
+          alt={lang === "de" ? "Zwei Trailrunner vor Alpenpanorama" : "Two trail runners in front of an alpine panorama"}
           fill
           className="object-cover"
           priority

@@ -1,6 +1,13 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  experimental: {
+    // PDF-Erzeugung für den Trainingsplan läuft nur auf dem Server
+    serverComponentsExternalPackages: ['@react-pdf/renderer'],
+    outputFileTracingIncludes: {
+      '/api/training-plan': ['./public/images/mountaincamp-logo-white.png'],
+    },
+  },
   eslint: {
     ignoreDuringBuilds: true,
   },

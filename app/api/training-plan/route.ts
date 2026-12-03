@@ -6,8 +6,11 @@ import { sendBrevoEmail } from "@/lib/brevo"
 import { addLead, EMAIL_REGEX } from "@/lib/leads"
 import { EXPERIENCE, generatePlan, PlanError, RUN_DAYS, STRENGTH, TERRAIN, WEEKLY_KM } from "@/lib/training-plan/generator"
 import { renderPlanEmail } from "@/lib/training-plan/email"
+import { pdfFileName, renderPlanPdf } from "@/lib/training-plan/pdf"
 
 export const dynamic = "force-dynamic"
+export const runtime = "nodejs"
+export const maxDuration = 30
 
 const schema = z.object({
   firstName: z.string().trim().min(1).max(60),
@@ -66,6 +69,7 @@ export async function POST(request: Request) {
       terrain: d.terrain,
     })
     const mail = renderPlanEmail(plan)
+    const pdf = await renderPlanPdf(plan)
 
     // Antworten ohne Namen speichern, damit sich später auswerten lässt, wer den Plan nutzt
     const answers = {
@@ -82,7 +86,7 @@ export async function POST(request: Request) {
       [d.email, d.lang, JSON.stringify(answers)],
     )
 
-    await sendBrevoEmail({ to: d.email, toName: d.firstName, subject: mail.subject, html: mail.html, text: mail.text, tags: ["trainingsplan"] })
+    await sendBrevoEmail({ to: d.email, toName: d.firstName, subject: mail.subject, html: mail.html, text: mail.text, tags: ["trainingsplan"], attachments: [{ name: pdfFileName(plan), content: pdf.toString("base64") }] })
     await pool.query("UPDATE training_plan_requests SET sent = true WHERE id = $1", [inserted[0].id])
 
     if (d.newsletter) {

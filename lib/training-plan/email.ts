@@ -9,12 +9,12 @@ const GREY = "#6B6B6B"
 const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
 
-const DAYS: Record<Lang, string[]> = {
+export const DAYS: Record<Lang, string[]> = {
   de: ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"],
   en: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
 }
 
-function fmtDate(iso: string, lang: Lang, withYear = false) {
+export function fmtDate(iso: string, lang: Lang, withYear = false) {
   const d = new Date(iso + "T00:00:00Z")
   if (lang === "de") {
     const s = `${d.getUTCDate()}.${d.getUTCMonth() + 1}.`
@@ -28,7 +28,7 @@ function addDays(iso: string, n: number) {
   return new Date(new Date(iso + "T00:00:00Z").getTime() + n * 86_400_000).toISOString().slice(0, 10)
 }
 
-function copyFor(lang: Lang) {
+export function copyFor(lang: Lang) {
   const t = (de: string, en: string) => (lang === "en" ? en : de)
   return {
     t,
@@ -72,6 +72,11 @@ function copyFor(lang: Lang) {
       "Leave 2-3 reps in reserve. Rest 2-3 min between heavy sets.",
     ),
     weekPlan: t("Woche für Woche", "Week by week"),
+    pdfNote: t(
+      "Der komplette Plan, Woche für Woche mit Kraftübungen und Kästchen zum Abhaken, hängt als PDF an dieser Mail. Zum Ausdrucken oder fürs Handy.",
+      "The complete plan, week by week with strength exercises and boxes to tick off, is attached to this email as a PDF. Print it or keep it on your phone.",
+    ),
+    firstWeek: t("So startest du", "How you start"),
     week: t("Woche", "Week"),
     deload: t("Entlastung", "Recovery week"),
     runTime: t("Laufzeit", "Running time"),
@@ -114,7 +119,7 @@ function copyFor(lang: Lang) {
   }
 }
 
-const SOURCES = [
+export const SOURCES = [
   {
     label: "Filipas et al. 2022, Scand J Med Sci Sports",
     url: "https://pubmed.ncbi.nlm.nih.gov/34792817/",
@@ -177,22 +182,7 @@ export function renderPlanEmail(plan: TrainingPlan) {
 
   const h2 = (s: string) => `<h2 style="font-size:18px;margin:32px 0 10px;text-transform:uppercase;letter-spacing:.5px">${s}</h2>`
 
-  const phaseBlocks = plan.phases
-    .map((p) => {
-      const weeks = plan.weeks.filter((w) => w.phase === p.phase).map((w) => weekHtml(w, lang, c)).join("")
-      const strength = p.strength
-        ? `<table role="presentation" width="100%" style="border-collapse:collapse;margin:8px 0 16px;font-size:14px;line-height:1.45;border:1px solid #E2DCD3"><tr><td style="padding:10px 12px">
-<b>${c.strengthTitle}</b><br><span style="color:${GREY}">${c.strengthHint}</span>
-<table role="presentation" width="100%" style="margin-top:6px"><tr>
-<td style="vertical-align:top;width:50%;padding-right:8px"><b>A</b><br>${p.strength.A.map(esc).join("<br>")}</td>
-<td style="vertical-align:top;width:50%"><b>B</b><br>${p.strength.B.map(esc).join("<br>")}</td>
-</tr></table></td></tr></table>`
-        : ""
-      const range = `${fmtDate(p.from, lang)} - ${fmtDate(p.to, lang, true)}`
-      return `<h3 style="font-size:16px;margin:28px 0 4px;color:${ORANGE};text-transform:uppercase">${esc(p.name)} <span style="color:${GREY};font-weight:normal;text-transform:none">· ${range}</span></h3>
-<p style="margin:0 0 8px">${esc(p.goal)}</p>${strength}${weeks}`
-    })
-    .join("")
+  const firstWeek = weekHtml(plan.weeks[0], lang, c)
 
   const notes = plan.notes.length
     ? `${h2(c.notesTitle)}<ul style="padding-left:18px;margin:0">${plan.notes.map((n) => `<li style="margin:0 0 6px">${esc(n)}</li>`).join("")}</ul>`
@@ -215,8 +205,9 @@ ${h2(c.howTo)}
 <table role="presentation" style="font-size:14px;line-height:1.45;margin:0 0 10px">${rpe}</table>
 <ul style="padding-left:18px;margin:0;font-size:14px">${c.rules.map((r) => `<li style="margin:0 0 4px">${r}</li>`).join("")}</ul>
 ${notes}
-${h2(c.weekPlan)}
-${phaseBlocks}
+<table role="presentation" width="100%" style="border-collapse:collapse;margin:24px 0 0;border-left:4px solid ${ORANGE}"><tr><td style="padding:6px 0 6px 14px"><b>${c.pdfNote}</b></td></tr></table>
+${h2(c.firstWeek)}
+${firstWeek}
 ${h2(c.whyTitle)}
 <ul style="padding-left:18px;margin:0;font-size:14px">${c.why.map((r) => `<li style="margin:0 0 6px">${r}</li>`).join("")}</ul>
 <p style="font-size:12px;color:${GREY};margin:10px 0 0">${c.sources}: ${SOURCES.map((s) => `<a href="${s.url}" style="color:${GREY}">${s.label}</a>`).join(" · ")}</p>
@@ -242,16 +233,9 @@ export function renderPlanText(plan: TrainingPlan) {
   out.push(`${c.start}: ${fmtDate(plan.startDate, lang, true)} | ${c.weeks}: ${plan.weeks.length} | ${c.days}: ${plan.runDays}`, "")
   out.push(c.howTo.toUpperCase(), c.rpeIntro, ...c.rpe.map(([k, v]) => `${k}: ${v}`), ...c.rules.map((r) => `- ${r}`), "")
   if (plan.notes.length) out.push(c.notesTitle.toUpperCase(), ...plan.notes.map((n) => `- ${n}`), "")
-  for (const p of plan.phases) {
-    out.push(`== ${p.name.toUpperCase()} (${fmtDate(p.from, lang)} - ${fmtDate(p.to, lang, true)}) ==`, p.goal)
-    if (p.strength) out.push(`${c.strengthTitle}: A: ${p.strength.A.join("; ")} | B: ${p.strength.B.join("; ")}`)
-    out.push("")
-    for (const w of plan.weeks.filter((x) => x.phase === p.phase)) {
-      out.push(`${c.week} ${w.number}, ${fmtDate(w.start, lang)}${w.phase === "camp" ? "" : `, ${c.runTime} ${fmtMinutes(w.runMinutes, lang)}`}${w.deload ? `, ${c.deload}` : ""}`)
-      for (const s of w.sessions) out.push(`  ${days[s.day]}: ${s.title}. ${s.detail}`)
-      out.push("")
-    }
-  }
+  out.push(c.pdfNote, "", c.firstWeek.toUpperCase())
+  for (const s of plan.weeks[0].sessions) out.push(`  ${days[s.day]}: ${s.title}${s.detail ? `. ${s.detail}` : ""}`)
+  out.push("")
   out.push(c.whyTitle.toUpperCase(), ...c.why.map((r) => `- ${r}`), "", c.health, "", `${c.ctaText} https://themountaincamp.de/tickets`, "", c.sign, "Mountaincamp")
   return out.join("\n")
 }
