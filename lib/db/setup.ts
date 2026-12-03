@@ -10,6 +10,8 @@ export function ensureTables() {
   if (!ready) {
     ready = pool
       .query(`
+        -- Mehrere Server-Instanzen starten oft gleichzeitig: Sperre verhindert Deadlocks
+        SELECT pg_advisory_xact_lock(726354);
         CREATE TABLE IF NOT EXISTS site_settings (
           key text PRIMARY KEY,
           value jsonb NOT NULL,
