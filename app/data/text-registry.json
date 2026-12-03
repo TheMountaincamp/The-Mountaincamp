@@ -3036,8 +3036,8 @@
   "page": "trainingsplan",
   "section": "Formular",
   "order": 2,
-  "de": "Ich möchte gelegentlich Neuigkeiten vom Mountaincamp per Mail bekommen. Abmelden geht jederzeit.",
-  "en": "I would like to receive occasional Mountaincamp news by email. Unsubscribe at any time."
+  "de": "Ich möchte per Mail Trainingstipps sowie Infos zu weiteren Mountaincamp Veranstaltungen und Gewinnspielen bekommen. Abmelden geht jederzeit.",
+  "en": "I would like to receive training tips and news about other Mountaincamp events and giveaways by email. Unsubscribe at any time."
  },
  {
   "key": "trainingsplan.seite.privacy",
