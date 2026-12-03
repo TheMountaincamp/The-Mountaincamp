@@ -20,7 +20,7 @@ async function readFromDb(): Promise<SiteConfig> {
 }
 
 /** Aktuelle Werte, gecacht bis zur nächsten Änderung im Admin-Bereich (spätestens 1 h) */
-export const getSiteConfig = unstable_cache(readFromDb, ["site-config-v1"], {
+export const getSiteConfig = unstable_cache(readFromDb, ["site-config-v2"], {
   tags: [SITE_CONFIG_TAG],
   revalidate: 3600,
 })

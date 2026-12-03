@@ -50,6 +50,8 @@ export async function POST(request: Request) {
           }
         }),
       )
+    } else if (section === "banner") {
+      await saveSetting("banner", { enabled: form.get("enabled") === "on" })
     } else {
       return back("error=unknown")
     }

@@ -23,6 +23,8 @@ export interface SiteConfig {
   tickets: { sold: number; total: number; updatedAt: string | null }
   phases: SalePhaseConfig[]
   shuttles: ShuttleConfig[]
+  /** Preis-Banner oben auf der Startseite */
+  banner: { enabled: boolean }
 }
 
 export const DEFAULT_SITE_CONFIG: SiteConfig = {
@@ -33,6 +35,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
     { id: "muenchen", city: { de: "München", en: "Munich" }, price: 40, perLeg: true },
     { id: "jenbach", city: { de: "Jenbach", en: "Jenbach" }, price: 20, perLeg: true },
   ],
+  banner: { enabled: true },
 }
 
 export function shuttlePrice(config: SiteConfig, id: ShuttleConfig["id"]) {
@@ -57,5 +60,6 @@ export function mergeSiteConfig(stored: Partial<SiteConfig>): SiteConfig {
       const s = stored.shuttles?.find((x) => x.id === sh.id)
       return s?.perLeg ? { ...sh, price: s.price } : sh
     }),
+    banner: { enabled: stored.banner?.enabled !== false },
   }
 }
