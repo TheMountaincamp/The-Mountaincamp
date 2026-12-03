@@ -508,7 +508,7 @@ export default function HomePageClient() {
     <div className="min-h-screen w-full overflow-x-hidden bg-white">
       <ImagePreloader imageSources={SECTION_IMAGES} onComplete={() => { }} />
 
-      <EarlyBirdBanner onHeightChange={setBannerHeight} />
+      {siteConfig.banner.enabled && <EarlyBirdBanner onHeightChange={setBannerHeight} />}
 
 
 

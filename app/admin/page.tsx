@@ -10,6 +10,7 @@ const SAVED: Record<string, string> = {
   tickets: "Ticketstand gespeichert.",
   shuttles: "Shuttle-Preise gespeichert.",
   phases: "Preisphasen gespeichert.",
+  banner: "Banner-Einstellung gespeichert.",
 }
 
 const input = "w-full border border-gray-300 bg-white px-2 py-1.5 text-sm"
@@ -48,6 +49,22 @@ export default async function AdminPage({ searchParams }: { searchParams: { save
 
       {error && <p className="border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-800">{error}</p>}
       {saved && <p className="border border-green-200 bg-green-50 px-4 py-2 text-sm text-green-800">{saved} Die Website ist aktualisiert.</p>}
+
+      <Card
+        title="Preis-Banner"
+        note="Das Banner oben auf der Startseite mit Countdown und Ticket-Link."
+      >
+        <form method="post" action="/admin/save?section=banner" className="flex flex-wrap items-center gap-4">
+          <label className="flex items-center gap-2 text-sm">
+            <input name="enabled" type="checkbox" defaultChecked={config.banner.enabled} className="h-4 w-4" />
+            Banner anzeigen
+          </label>
+          <span className={`text-sm ${config.banner.enabled ? "text-green-700" : "text-gray-500"}`}>
+            Aktuell: {config.banner.enabled ? "an" : "aus"}
+          </span>
+          <button className={button}>Speichern</button>
+        </form>
+      </Card>
 
       <Card
         title="Ticketstand"
