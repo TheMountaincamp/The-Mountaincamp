@@ -570,6 +570,7 @@ export default function HomePageClient() {
           </Link>
 
           <nav className="flex items-center justify-end gap-4 lg:gap-6">
+            <Link href="/trainingsplan" className="hidden whitespace-nowrap text-sm font-bold uppercase text-white transition-colors hover:text-primary lg:inline">{tx(language, "nav.trainingsplan", "Trainingsplan", "Training plan")}</Link>
             <Link href="#testimonials" className="whitespace-nowrap text-sm font-bold uppercase text-white transition-colors hover:text-primary">{t("testimonials")}</Link>
             <LanguageSwitcher />
             <Link
@@ -623,6 +624,7 @@ export default function HomePageClient() {
                 { key: "experience", href: "#experience", label: t("experience") },
                 { key: "house", href: "/house", label: t("house") },
                 { key: "trails", href: "/trails", label: t("trails") },
+                { key: "trainingsplan", href: "/trainingsplan", label: tx(language, "nav.trainingsplan", "Trainingsplan", "Training plan") },
                 { key: "testimonials", href: "#testimonials", label: t("testimonials") },
                 { key: "transport", href: "/bus-departures", label: "Transport" },
               ].map((item, index) => (
@@ -1294,6 +1296,9 @@ export default function HomePageClient() {
                 )}
                 <Link href="/bus-departures" className="footer-link">
                   Transport
+                </Link>
+                <Link href="/trainingsplan" className="footer-link">
+                  {tx(language, "nav.trainingsplan", "Trainingsplan", "Training plan")}
                 </Link>
               </div>
 
