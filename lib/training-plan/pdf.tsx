@@ -5,7 +5,7 @@ import fs from "node:fs"
 import path from "node:path"
 import * as BundledReact from "react"
 import { Document, Image, Page, StyleSheet, Text, View, renderToBuffer } from "@react-pdf/renderer"
-import { fmtMinutes, type PlanWeek, type TrainingPlan } from "./generator"
+import { fmtMinutes, goalName, goalRoute, type PlanWeek, type TrainingPlan } from "./generator"
 import { copyFor, DAYS, fmtDate, SOURCES } from "./email"
 
 // Next.js 14 bündelt im Server-Code eine eigene React-Version. @react-pdf/renderer
@@ -133,6 +133,8 @@ export function PlanDocument({ plan }: { plan: TrainingPlan }) {
   const footer = `Mountaincamp · ${t("Trainingsplan", "Training plan")}${name ? ` · ${name}` : ""}`
 
   const overview: [string, string][] = [
+    [c.goal, goalName(plan.input.goal, lang)],
+    [c.route, goalRoute(plan.input.goal, lang)],
     [c.start, fmtDate(plan.startDate, lang, true)],
     [c.weeks, String(plan.weeks.length)],
     [c.days, String(plan.runDays)],
@@ -169,7 +171,7 @@ export function PlanDocument({ plan }: { plan: TrainingPlan }) {
             {overview.map(([k, v]) => (
               <View key={k} style={[s.row, { justifyContent: "space-between", marginBottom: 2 }]}>
                 <Text style={s.muted}>{k}</Text>
-                <Text style={s.bold}>{v}</Text>
+                <Text style={[s.bold, { flex: 1, textAlign: "right", marginLeft: 8 }]}>{v}</Text>
               </View>
             ))}
           </View>

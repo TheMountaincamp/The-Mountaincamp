@@ -4,7 +4,7 @@ import { pool } from "@/lib/db"
 import { ensureTables } from "@/lib/db/setup"
 import { sendBrevoEmail } from "@/lib/brevo"
 import { addLead, EMAIL_REGEX } from "@/lib/leads"
-import { EXPERIENCE, generatePlan, PlanError, RUN_DAYS, STRENGTH, TERRAIN, WEEKLY_KM } from "@/lib/training-plan/generator"
+import { EXPERIENCE, GOALS, generatePlan, PlanError, RUN_DAYS, STRENGTH, TERRAIN, WEEKLY_KM } from "@/lib/training-plan/generator"
 import { renderPlanEmail } from "@/lib/training-plan/email"
 import { pdfFileName, renderPlanPdf } from "@/lib/training-plan/pdf"
 
@@ -22,6 +22,7 @@ const schema = z.object({
   experience: z.enum(EXPERIENCE),
   strength: z.enum(STRENGTH),
   terrain: z.enum(TERRAIN),
+  goal: z.enum(GOALS),
   health: z.literal(true),
   newsletter: z.boolean().optional().default(false),
   // Honeypot: echte Menschen lassen das Feld leer
@@ -67,6 +68,7 @@ export async function POST(request: Request) {
       experience: d.experience,
       strength: d.strength,
       terrain: d.terrain,
+      goal: d.goal,
     })
     const mail = renderPlanEmail(plan)
     const pdf = await renderPlanPdf(plan)
@@ -79,6 +81,7 @@ export async function POST(request: Request) {
       experience: d.experience,
       strength: d.strength,
       terrain: d.terrain,
+      goal: d.goal,
       newsletter: d.newsletter,
     }
     const { rows: inserted } = await pool.query<{ id: number }>(

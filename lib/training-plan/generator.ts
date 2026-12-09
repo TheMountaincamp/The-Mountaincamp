@@ -28,6 +28,33 @@ export const RUN_DAYS = [3, 4, 5, 6] as const
 export const EXPERIENCE = ["lt1", "1to3", "gt3"] as const
 export const STRENGTH = ["none", "some", "regular"] as const
 export const TERRAIN = ["mountains", "hills", "flat"] as const
+export const GOALS = ["short", "medium", "long"] as const
+
+export type Goal = (typeof GOALS)[number]
+
+/**
+ * Camp-Runden. longMin: längster Trainingslauf, peakMin: Wochenumfang in der
+ * spezifischen Phase, longHm: Höhenmeter im längsten Trainingslauf.
+ */
+export const GOAL_INFO: Record<Goal, { km: string; hm: string; longMin: number; peakMin: number; longHm: number; de: string; en: string }> = {
+  short: { km: "8-12", hm: "600-1000", longMin: 120, peakMin: 270, longHm: 900, de: "Kurze Runde", en: "Short route" },
+  medium: { km: "10-16", hm: "800-1300", longMin: 150, peakMin: 330, longHm: 1200, de: "Mittlere Runde", en: "Medium route" },
+  long: { km: "14-22", hm: "1000-1900", longMin: 195, peakMin: 430, longHm: 1600, de: "Lange Runde", en: "Long route" },
+}
+
+export function goalName(goal: Goal, lang: Lang) {
+  return lang === "en" ? GOAL_INFO[goal].en : GOAL_INFO[goal].de
+}
+
+export function goalRoute(goal: Goal, lang: Lang) {
+  const g = GOAL_INFO[goal]
+  return `${g.km} km · ${g.hm} ${lang === "en" ? "m" : "Hm"}`
+}
+
+export function goalLabel(goal: Goal, lang: Lang) {
+  const g = GOAL_INFO[goal]
+  return `${lang === "en" ? g.en : g.de} (${g.km} km, ${g.hm} ${lang === "en" ? "m climbing" : "Hm"})`
+}
 
 export type WeeklyKm = (typeof WEEKLY_KM)[number]
 export type Experience = (typeof EXPERIENCE)[number]
@@ -44,6 +71,8 @@ export interface PlanInput {
   experience: Experience
   strength: StrengthLevel
   terrain: Terrain
+  /** Welche Camp-Runde gut geschafft werden soll */
+  goal: Goal
   /** ISO-Datum (YYYY-MM-DD), Standard: nächster Montag */
   today?: string
 }
@@ -183,6 +212,7 @@ interface Ctx {
   L: number
   terrain: Terrain
   lang: Lang
+  goal: Goal
 }
 
 interface Workout {
@@ -393,8 +423,17 @@ function hmPerHour(terrain: Terrain) {
   return terrain === "mountains" ? 400 : terrain === "hills" ? 250 : 0
 }
 
+/** Höhenmeter für einen Lauf: wächst mit der Dauer bis zum Ziel der gewählten Runde */
+function targetHm(c: Ctx, min: number) {
+  if (c.terrain === "flat") return 0
+  const g = GOAL_INFO[c.goal]
+  const byGoal = g.longHm * Math.min(1, min / g.longMin)
+  const byTerrain = (min / 60) * (c.terrain === "hills" ? 300 : 600)
+  return Math.round(Math.min(byGoal, byTerrain) / 50) * 50
+}
+
 function longRun(c: Ctx, min: number, phase: Phase): Workout {
-  const hm = Math.round(((min / 60) * hmPerHour(c.terrain)) / 50) * 50
+  const hm = targetHm(c, min)
   const fuel =
     min >= 90
       ? c.t(
@@ -428,11 +467,14 @@ function longRun(c: Ctx, min: number, phase: Phase): Workout {
 }
 
 function backToBack(c: Ctx, min: number): Workout {
+  const hm = targetHm(c, min)
+  const hmDe = hm > 0 ? `, etwa ${hm} Hm` : ""
+  const hmEn = hm > 0 ? `, about ${hm} m of climbing` : ""
   return {
     title: c.t("Zweiter langer Tag", "Back-to-back day"),
     detail: c.t(
-      `${fmtMinutes(min, c.lang)} locker auf Trail (RPE 3-4), mit müden Beinen vom Vortag. So fühlen sich die Camp-Tage an.`,
-      `${fmtMinutes(min, c.lang)} easy on trail (RPE 3-4) on tired legs from yesterday. This is what the camp days feel like.`,
+      `${fmtMinutes(min, c.lang)} locker auf Trail (RPE 3-4)${hmDe}, mit müden Beinen vom Vortag. So fühlen sich die Camp-Tage an.`,
+      `${fmtMinutes(min, c.lang)} easy on trail (RPE 3-4)${hmEn}, on tired legs from yesterday. This is what the camp days feel like.`,
     ),
     minutes: min,
   }
@@ -507,7 +549,9 @@ export function generatePlan(input: PlanInput): TrainingPlan {
   const { t } = texts(input.lang)
   const L = levelOf(input.weeklyKm)
   if (L < 0) throw new PlanError("invalid_level")
-  const c: Ctx = { t, L, terrain: input.terrain, lang: input.lang }
+  const goal: Goal = GOALS.includes(input.goal) ? input.goal : "medium"
+  const G = GOAL_INFO[goal]
+  const c: Ctx = { t, L, terrain: input.terrain, lang: input.lang, goal }
 
   const start = startMonday(input.today ?? todayVienna())
   const n = Math.floor((toDate(CAMP_WEEK_MONDAY).getTime() - toDate(start).getTime()) / (7 * DAY_MS))
@@ -515,7 +559,9 @@ export function generatePlan(input: PlanInput): TrainingPlan {
 
   const runDays = clamp(Math.round(input.runDays), 3, MAX_DAYS[L])
   const pace = PACE[L]
-  const peak = PEAK_MIN[L]
+  // Spitzenumfang: so viel, wie die Camp-Runde braucht, aber nie weniger, als jemand schon läuft
+  const currentVol = MID_KM[L] * PACE[L]
+  const peak = Math.max(G.peakMin, Math.min(PEAK_MIN[L], currentVol * 1.15))
   const growth = input.experience === "lt1" ? 0.06 : 0.08
   const minEasy = L === 0 ? 20 : 25
   const maxEasy = L >= 3 ? 80 : 70
@@ -526,6 +572,8 @@ export function generatePlan(input: PlanInput): TrainingPlan {
 
   let lastLoadVol = Math.min(Math.max(MID_KM[L] * pace, runDays * minEasy + 20), peak)
   let lastLong = clamp(r5(Math.max(input.longestRunKm, 0) * pace), 30, LONG_CAP[L])
+  // Längster Lauf: Ziel der Camp-Runde; wer schon länger läuft, wird nicht gekürzt
+  const longGoal = Math.max(G.longMin, Math.min(LONG_CAP[L], lastLong))
   let peakMinutes = 0
   let longestLongRun = 0
   const loadIdx: Record<string, number> = {}
@@ -555,11 +603,13 @@ export function generatePlan(input: PlanInput): TrainingPlan {
       const cap = phase === "base" && baseLen > 0 ? peak * (0.6 + (0.2 * (i + 1)) / baseLen) : peak * PHASE_CAP[phase]
       vol = i === 0 ? lastLoadVol : Math.min(lastLoadVol * (1 + growth), Math.max(cap, lastLoadVol))
       // Langer Lauf: höchstens 10 % über dem bisher längsten (Frandsen et al. 2025)
-      const longCap = LONG_CAP[L] * LONG_PHASE_CAP[phase]
+      const longCap = longGoal * LONG_PHASE_CAP[phase]
       const grown = i === 0 ? lastLong : Math.floor(lastLong * 1.1)
-      long = Math.max(30, Math.min(grown, r5(longCap), Math.round(vol * longShare)))
+      // In der spezifischen Phase darf der lange Lauf mehr Anteil haben: das Wochenende ist dort wie im Camp
+      const share = phase === "specific" ? 0.45 : longShare
+      long = Math.max(30, Math.min(grown, r5(longCap), Math.round(vol * share)))
       // nicht kürzer werden lassen als bisher, wenn es der Umfang erlaubt
-      if (long < lastLong && lastLong <= vol * longShare) long = lastLong
+      if (long < lastLong && lastLong <= vol * share) long = lastLong
       lastLoadVol = vol
       lastLong = long
     }
@@ -598,7 +648,7 @@ export function generatePlan(input: PlanInput): TrainingPlan {
             : specificWorkout(c, li)
 
       const withQ2 = !deload && L >= 3 && runDays >= 5 && (phase === "build" || phase === "specific")
-      const withB2B = !deload && phase === "specific" && runDays >= 4 && L >= 1
+      const withB2B = !deload && phase === "specific" && runDays >= 4
       const b2bMin = withB2B ? Math.max(45, r5(long * 0.6)) : 0
       const q2 = withQ2 ? secondQuality(c, phase) : null
 
@@ -723,6 +773,20 @@ export function generatePlan(input: PlanInput): TrainingPlan {
         `You chose ${input.runDays} running days. At your current volume we plan with ${runDays}. More days only pay off once your volume has grown. On free days, cycling, hiking or swimming work well.`,
       ),
     )
+  if (goal === "long" && L <= 1 && longestLongRun >= G.longMin * 0.85)
+    notes.push(
+      t(
+        "Die lange Runde ist von deinem Startniveau aus ein großer Schritt. Der Plan steigert dich langsam. Wenn sich eine Woche zu schwer anfühlt, wiederhole sie. Die mittlere Runde ist im Camp jederzeit eine gute Wahl.",
+        "The long route is a big step from your starting level. The plan builds you up slowly. If a week feels too hard, repeat it. The medium route is always a good choice at the camp.",
+      ),
+    )
+  if (longestLongRun < G.longMin * 0.85)
+    notes.push(
+      t(
+        `Für die ${G.de.charAt(0).toLowerCase() + G.de.slice(1)} wird es mit deinem Startniveau und der Zeit bis August knapp: Dein längster Lauf erreicht ${fmtMinutes(longestLongRun, "de")} statt etwa ${fmtMinutes(G.longMin, "de")}. Trainiere trotzdem nach Plan und entscheide im Camp mit den Captains, welche Runde passt.`,
+        `The ${G.en.toLowerCase()} is a stretch from your starting level and the time left until August: your longest run reaches ${fmtMinutes(longestLongRun, "en")} instead of about ${fmtMinutes(G.longMin, "en")}. Train the plan anyway and decide with the Captains at the camp which route fits.`,
+      ),
+    )
   if (L === 0)
     notes.push(
       t(
@@ -753,5 +817,5 @@ export function generatePlan(input: PlanInput): TrainingPlan {
       ),
     )
 
-  return { input, startDate: start, runDays, peakMinutes, longestLongRun, weeks, phases, notes }
+  return { input: { ...input, goal }, startDate: start, runDays, peakMinutes, longestLongRun, weeks, phases, notes }
 }

@@ -1,4 +1,4 @@
-import { CAMP_START, fmtMinutes, type Lang, type PlanWeek, type TrainingPlan } from "./generator"
+import { CAMP_START, fmtMinutes, goalLabel, goalName, goalRoute, type Lang, type PlanWeek, type TrainingPlan } from "./generator"
 
 const SITE = "https://themountaincamp.de"
 const ORANGE = "#FF6F3D"
@@ -39,6 +39,8 @@ export function copyFor(lang: Lang) {
       "here is your plan up to Mountaincamp, 18 to 22 August 2027 in Hochkrimml. It fits your current level and builds week by week. The goal: you arrive healthy and ready to run five days in a row in the mountains.",
     ),
     overview: t("Dein Plan auf einen Blick", "Your plan at a glance"),
+    goal: t("Dein Ziel im Camp", "Your camp goal"),
+    route: t("Strecke", "Route"),
     start: t("Start", "Start"),
     weeks: t("Wochen", "Weeks"),
     days: t("Lauftage pro Woche", "Running days per week"),
@@ -167,6 +169,8 @@ export function renderPlanEmail(plan: TrainingPlan) {
   const name = esc(plan.input.firstName.trim() || (lang === "en" ? "there" : "du"))
 
   const overview = [
+    [c.goal, goalName(plan.input.goal, lang)],
+    [c.route, goalRoute(plan.input.goal, lang)],
     [c.start, fmtDate(plan.startDate, lang, true)],
     [c.weeks, String(plan.weeks.length)],
     [c.days, String(plan.runDays)],
@@ -230,6 +234,7 @@ export function renderPlanText(plan: TrainingPlan) {
   const days = DAYS[lang]
   const out: string[] = []
   out.push(c.hi(plan.input.firstName.trim() || (lang === "en" ? "there" : "du")), "", c.intro, "")
+  out.push(`${c.goal}: ${goalLabel(plan.input.goal, lang)}`)
   out.push(`${c.start}: ${fmtDate(plan.startDate, lang, true)} | ${c.weeks}: ${plan.weeks.length} | ${c.days}: ${plan.runDays}`, "")
   out.push(c.howTo.toUpperCase(), c.rpeIntro, ...c.rpe.map(([k, v]) => `${k}: ${v}`), ...c.rules.map((r) => `- ${r}`), "")
   if (plan.notes.length) out.push(c.notesTitle.toUpperCase(), ...plan.notes.map((n) => `- ${n}`), "")
