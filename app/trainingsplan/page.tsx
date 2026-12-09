@@ -35,9 +35,11 @@ const COPY = {
       },
     ],
     formTitle: "Kostenlosen Trainingsplan anfordern",
-    formSubtitle: "Sechs Fragen, eine Minute. Dein persönlicher Trailrunning Trainingsplan kommt als PDF in dein Postfach.",
+    formSubtitle: "Sieben Fragen, eine Minute. Dein persönlicher Trailrunning Trainingsplan kommt als PDF in dein Postfach.",
     firstName: "Vorname",
     email: "E-Mail",
+    goal: "Ich möchte im Camp gut durchkommen bei der ...",
+    goalOptions: ["Kurzen Runde", "Mittleren Runde", "Langen Runde"],
     weeklyKm: "Wie viele Kilometer läufst du aktuell pro Woche?",
     longestRun: "Dein längster Lauf in den letzten 30 Tagen (km)",
     longestRunHint: "Noch keinen? Trag 0 ein.",
@@ -123,9 +125,11 @@ const COPY = {
       },
     ],
     formTitle: "Get your free training plan",
-    formSubtitle: "Six questions, one minute. Your personal trail running training plan arrives in your inbox as a PDF.",
+    formSubtitle: "Seven questions, one minute. Your personal trail running training plan arrives in your inbox as a PDF.",
     firstName: "First name",
     email: "Email",
+    goal: "At the camp I want to get through the ...",
+    goalOptions: ["Short route", "Medium route", "Long route"],
     weeklyKm: "How many kilometres do you currently run per week?",
     longestRun: "Your longest run in the past 30 days (km)",
     longestRunHint: "None yet? Enter 0.",
@@ -197,6 +201,8 @@ const DAY_OPTIONS = [3, 4, 5, 6] as const
 const EXPERIENCE_VALUES = ["lt1", "1to3", "gt3"] as const
 const STRENGTH_VALUES = ["none", "some", "regular"] as const
 const TERRAIN_VALUES = ["mountains", "hills", "flat"] as const
+const GOAL_VALUES = ["short", "medium", "long"] as const
+const GOAL_DETAIL = ["8-12 km · 600-1000 Hm", "10-16 km · 800-1300 Hm", "14-22 km · 1000-1900 Hm"]
 
 type Status = "idle" | "submitting" | "success" | "error"
 
@@ -265,6 +271,7 @@ export default function TrainingPlanPage() {
 
   const [firstName, setFirstName] = useState("")
   const [email, setEmail] = useState("")
+  const [goal, setGoal] = useState<(typeof GOAL_VALUES)[number] | null>(null)
   const [weeklyKm, setWeeklyKm] = useState<(typeof KM_OPTIONS)[number] | null>(null)
   const [longestRunKm, setLongestRunKm] = useState("")
   const [runDays, setRunDays] = useState<(typeof DAY_OPTIONS)[number] | null>(null)
@@ -280,7 +287,7 @@ export default function TrainingPlanPage() {
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     if (status === "submitting") return
-    if (!weeklyKm || !runDays || !experience || !strength || !terrain || longestRunKm === "" || !health) {
+    if (!goal || !weeklyKm || !runDays || !experience || !strength || !terrain || longestRunKm === "" || !health) {
       setError(c.errorRequired)
       setStatus("error")
       return
@@ -301,6 +308,7 @@ export default function TrainingPlanPage() {
           experience,
           strength,
           terrain,
+          goal,
           health,
           newsletter,
           website,
@@ -392,6 +400,16 @@ export default function TrainingPlanPage() {
                       <span className="mb-2 block text-sm font-bold">{c.email}</span>
                       <Input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" className="h-12" />
                     </label>
+                  </div>
+
+                  <div>
+                    <Choice
+                      label={c.goal}
+                      name="goal"
+                      value={goal}
+                      onChange={setGoal}
+                      options={GOAL_VALUES.map((v, i) => ({ value: v, label: `${c.goalOptions[i]} · ${lang === "en" ? GOAL_DETAIL[i].replace("Hm", "m") : GOAL_DETAIL[i]}` }))}
+                    />
                   </div>
 
                   <Choice

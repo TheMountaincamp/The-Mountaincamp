@@ -175,7 +175,7 @@ const KEY_BLOCKS = [
   [/^trainingsplan\.seite\.(intro|pillars)/, "03", "Einleitung"],
   [/^trainingsplan\.seite\.(home|imprint|privacyPolicy)$/, "07", "Footer"],
   [/^trainingsplan\.seite\.(faq)/, "05", "Häufige Fragen"],
-  [/^trainingsplan\.seite\.(form|firstName|email|weeklyKm|longestRun|runDays|experience|strength|terrain|health|newsletter|privacy|submit|success|error)/, "02", "Formular"],
+  [/^trainingsplan\.seite\.(form|goal|firstName|email|weeklyKm|longestRun|runDays|experience|strength|terrain|health|newsletter|privacy|submit|success|error)/, "02", "Formular"],
   [/^trainingsplan\.seite\.basis/, "04", "Grundlagen"],
   [/^trainingsplan\.seite\.cta/, "06", "Tickets"],
 ]
