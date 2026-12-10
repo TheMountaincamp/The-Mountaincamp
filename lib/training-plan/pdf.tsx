@@ -4,7 +4,7 @@
 import fs from "node:fs"
 import path from "node:path"
 import * as BundledReact from "react"
-import { Document, Image, Page, StyleSheet, Text, View, renderToBuffer } from "@react-pdf/renderer"
+import { Document, Font, Image, Page, StyleSheet, Text, View, renderToBuffer } from "@react-pdf/renderer"
 import { fmtMinutes, goalName, goalRoute, type PlanWeek, type TrainingPlan } from "./generator"
 import { copyFor, DAYS, fmtDate, SOURCES } from "./email"
 
@@ -24,11 +24,15 @@ const Frag = NodeReact.Fragment
 void h
 void Frag
 
+// Keine Silbentrennung mitten im Wort
+Font.registerHyphenationCallback((word) => [word])
+
 const ORANGE = "#FF6F3D"
 const BLACK = "#141414"
 const DUST = "#F3EEE7"
 const GREY = "#6B6B6B"
 const LINE = "#E2DCD3"
+const PHASE_COLORS = ["#D9CFC2", "#FFB79C", ORANGE, "#8A8A8A", BLACK]
 
 const s = StyleSheet.create({
   page: { paddingTop: 36, paddingBottom: 48, paddingHorizontal: 40, fontFamily: "Helvetica", fontSize: 9.5, color: BLACK, lineHeight: 1.4 },
@@ -52,6 +56,14 @@ const s = StyleSheet.create({
   session: { flexDirection: "row", paddingVertical: 4, paddingHorizontal: 8, borderTopWidth: 0.5, borderTopColor: LINE },
   day: { width: 28, color: GREY, fontFamily: "Helvetica-Bold" },
   check: { width: 9, height: 9, borderWidth: 0.8, borderColor: GREY, marginTop: 1.5, marginLeft: 8 },
+  tile: { flex: 1, backgroundColor: DUST, paddingVertical: 10, paddingHorizontal: 10 },
+  tileAccent: { backgroundColor: ORANGE },
+  tileLabel: { fontSize: 7.5, color: GREY, textTransform: "uppercase", letterSpacing: 0.5 },
+  tileValue: { fontFamily: "Helvetica-Bold", fontSize: 14, marginTop: 4, lineHeight: 1.15 },
+  tileSub: { fontSize: 7.5, color: GREY, marginTop: 3 },
+  rpe: { flex: 1, padding: 8 },
+  rule: { width: "48%", flexDirection: "row", marginBottom: 6 },
+  noteBox: { borderLeftWidth: 3, borderLeftColor: ORANGE, paddingLeft: 10, paddingVertical: 4 },
   strengthBox: { borderWidth: 1, borderColor: LINE, padding: 10, marginTop: 8, marginBottom: 14 },
 })
 
@@ -142,6 +154,37 @@ export function PlanDocument({ plan }: { plan: TrainingPlan }) {
     [c.longest, fmtMinutes(plan.longestLongRun, lang)],
   ]
 
+  const tiles: [string, string, string][] = [
+    [c.goal, goalName(plan.input.goal, lang), goalRoute(plan.input.goal, lang)],
+    [t("Dauer", "Duration"), `${plan.weeks.length} ${c.weeks}`, `${t("ab", "from")} ${fmtDate(plan.startDate, lang, true)}`],
+    [t("Pro Woche", "Per week"), `${plan.runDays} ${t("Läufe", "runs")}`, t("+ 2 × Kraft", "+ 2 × strength")],
+    [t("Höchster Umfang", "Peak volume"), fmtMinutes(plan.peakMinutes, lang), `${t("längster Lauf", "longest run")} ${fmtMinutes(plan.longestLongRun, lang)}`],
+  ]
+
+  const phaseShort: Record<string, string> = {
+    base: t("Umfang aufbauen, fast alles locker", "Build volume, almost all easy"),
+    build: t("Bergintervalle, Kraft wird schwer", "Hill intervals, heavier strength"),
+    specific: t("Lange Anstiege, bergab, 2 lange Tage", "Long climbs, downhill, 2 long days"),
+    taper: t("Weniger Umfang, frisch werden", "Less volume, get fresh"),
+    camp: t("Ankommen und laufen", "Arrive and run"),
+  }
+
+  const rpeScale = [
+    { k: "RPE 2-3", name: t("Regeneration", "Recovery"), talk: t("Sehr locker", "Very easy"), bg: DUST, fg: BLACK },
+    { k: "RPE 3-4", name: t("Grundlage", "Easy"), talk: t("Ganze Sätze sprechen", "Full sentences"), bg: "#FFD9C9", fg: BLACK },
+    { k: "RPE 6-7", name: t("Tempo, Schwelle", "Tempo, threshold"), talk: t("Nur kurze Sätze", "Short sentences only"), bg: ORANGE, fg: "#FFFFFF" },
+    { k: "RPE 8-9", name: t("Intervalle", "Intervals"), talk: t("Nur einzelne Wörter", "Single words only"), bg: BLACK, fg: "#FFFFFF" },
+  ]
+
+  const ruleItems = [
+    t("Tage tauschen ist okay. Zwischen zwei harten Tagen liegt ein lockerer oder freier Tag.", "Swapping days is fine. Keep an easy or rest day between two hard days."),
+    t("Eine Woche war zu viel? Wiederhole sie, statt weiterzumachen.", "A week was too much? Repeat it instead of moving on."),
+    t("Krank oder Schmerzen über 3 von 10, die beim Laufen stärker werden: Pause.", "Ill, or pain above 3 out of 10 that gets worse while running: stop."),
+    t("Wochenumfang ist reine Laufzeit. Kraft kommt dazu.", "Weekly volume is running time only. Strength comes on top."),
+    t("Kraft A und B stehen am Anfang jeder Phase. Am besten am Tag der harten Einheit.", "Strength A and B are listed at the start of each phase. Ideally on hard-session days."),
+    t("Erledigte Einheiten rechts im Kästchen abhaken.", "Tick off finished sessions in the box on the right."),
+  ]
+
   const Footer = () => (
     <View style={s.footer} fixed>
       <Text>{footer}</Text>
@@ -151,7 +194,7 @@ export function PlanDocument({ plan }: { plan: TrainingPlan }) {
 
   return (
     <Document title={c.subject} author="Mountaincamp" language={lang}>
-      {/* Deckblatt und Anleitung */}
+      {/* Deckblatt: alles Wichtige auf einen Blick */}
       <Page size="A4" style={s.page}>
         <View style={s.cover}>
           {logo ? <Image src={logo} style={s.logo} /> : <Text style={s.logoText}>MOUNTAINCAMP</Text>}
@@ -162,49 +205,81 @@ export function PlanDocument({ plan }: { plan: TrainingPlan }) {
           </Text>
         </View>
 
-        <View style={s.row}>
-          <View style={{ flex: 1, marginRight: 16 }}>
-            <Text style={[s.bold, { marginBottom: 4 }]}>{c.hi(name || (lang === "en" ? "there" : "du"))}</Text>
-            <Text>{c.intro.charAt(0).toUpperCase() + c.intro.slice(1)}</Text>
-          </View>
-          <View style={[s.box, { width: 200 }]}>
-            {overview.map(([k, v]) => (
-              <View key={k} style={[s.row, { justifyContent: "space-between", marginBottom: 2 }]}>
-                <Text style={s.muted}>{k}</Text>
-                <Text style={[s.bold, { flex: 1, textAlign: "right", marginLeft: 8 }]}>{v}</Text>
-              </View>
-            ))}
-          </View>
+        <Text style={{ fontSize: 10.5, marginBottom: 12 }}>
+          <Text style={s.bold}>{c.hi(name || (lang === "en" ? "there" : "du"))} </Text>
+          {t(
+            "Dein Plan bringt dich Woche für Woche gesund ans Ziel. Hier steht alles, was du zum Start wissen musst.",
+            "Your plan gets you to your goal week by week, healthy. This page has everything you need to start.",
+          )}
+        </Text>
+
+        {/* Kennzahlen */}
+        <View style={[s.row, { marginBottom: 18 }]}>
+          {tiles.map((tile, i) => (
+            <View key={i} style={[s.tile, i === 0 ? s.tileAccent : {}, i < tiles.length - 1 ? { marginRight: 8 } : {}]}>
+              <Text style={[s.tileLabel, i === 0 ? { color: "#FFFFFF" } : {}]}>{tile[0]}</Text>
+              <Text style={[s.tileValue, i === 0 ? { color: "#FFFFFF" } : {}]}>{tile[1]}</Text>
+              <Text style={[s.tileSub, i === 0 ? { color: "#FFE3D8" } : {}]}>{tile[2]}</Text>
+            </View>
+          ))}
         </View>
 
-        <Text style={s.h2}>{t("Die Phasen", "The phases")}</Text>
-        {plan.phases.map((p) => (
-          <View key={p.phase} style={[s.row, { marginBottom: 4 }]}>
-            <Text style={[s.bold, { width: 90, color: ORANGE }]}>{p.name}</Text>
-            <Text style={[s.muted, { width: 130 }]}>
-              {fmtDate(p.from, lang)} - {fmtDate(p.to, lang, true)}
-            </Text>
-            <Text style={{ flex: 1 }}>{p.goal}</Text>
-          </View>
-        ))}
+        {/* Phasen als Zeitleiste */}
+        <Text style={[s.h2, { marginTop: 0 }]}>{c.phasesTitle}</Text>
+        <View style={[s.row, { marginBottom: 4 }]}>
+          {plan.phases.map((p, i) => (
+            <View key={p.phase} style={{ flex: p.weeks, height: 10, backgroundColor: PHASE_COLORS[i % PHASE_COLORS.length], marginRight: i < plan.phases.length - 1 ? 2 : 0 }} />
+          ))}
+        </View>
+        <View style={[s.row, { marginBottom: 18, marginTop: 6 }]}>
+          {plan.phases.map((p, i) => (
+            <View key={p.phase} style={{ flex: 1, paddingRight: 6 }}>
+              <View style={s.row}>
+                <View style={{ width: 7, height: 7, marginTop: 2, marginRight: 4, backgroundColor: PHASE_COLORS[i % PHASE_COLORS.length] }} />
+                <Text style={[s.bold, { fontSize: 8.5 }]}>{p.name}</Text>
+              </View>
+              <Text style={[s.muted, { fontSize: 7.5 }]}>
+                {fmtDate(p.from, lang)} - {fmtDate(p.to, lang)} · {p.weeks} {p.weeks === 1 ? t("Woche", "week") : c.weeks}
+              </Text>
+              <Text style={{ fontSize: 7.5, marginTop: 1 }}>{phaseShort[p.phase]}</Text>
+            </View>
+          ))}
+        </View>
 
-        <Text style={s.h2}>{c.howTo}</Text>
-        <Text style={{ marginBottom: 6 }}>{c.rpeIntro}</Text>
-        {c.rpe.map(([k, v]) => (
-          <View key={k} style={[s.row, { marginBottom: 2 }]}>
-            <Text style={[s.bold, { width: 60 }]}>{k}</Text>
-            <Text style={{ flex: 1 }}>{v}</Text>
-          </View>
-        ))}
-        <View style={{ marginTop: 6 }}>
-          <Bullets items={[...c.rules, t("Das Kästchen rechts kannst du abhaken, wenn die Einheit erledigt ist.", "Tick the box on the right once a session is done.")]} />
+        {/* Belastung */}
+        <Text style={s.h2}>{t("So fühlt sich die Belastung an", "How the effort should feel")}</Text>
+        <View style={[s.row, { marginBottom: 6 }]}>
+          {rpeScale.map((r, i) => (
+            <View key={i} style={[s.rpe, { backgroundColor: r.bg }, i < rpeScale.length - 1 ? { marginRight: 6 } : {}]}>
+              <Text style={[s.bold, { color: r.fg, fontSize: 11 }]}>{r.k}</Text>
+              <Text style={[s.bold, { color: r.fg, fontSize: 8.5, marginTop: 2 }]}>{r.name}</Text>
+              <Text style={{ color: r.fg, fontSize: 8, marginTop: 2 }}>{r.talk}</Text>
+            </View>
+          ))}
+        </View>
+        <Text style={[s.muted, { fontSize: 8, marginBottom: 18 }]}>
+          {t(
+            "RPE = gefühlte Anstrengung von 1 bis 10. Auf Trail besser als Pace, weil Steigung und Untergrund das Tempo ständig ändern. Etwa 80 % deines Trainings sind Grundlage.",
+            "RPE = perceived effort from 1 to 10. Better than pace on trail, because gradient and terrain keep changing your speed. About 80 % of your training is easy.",
+          )}
+        </Text>
+
+        {/* Spielregeln */}
+        <Text style={s.h2}>{t("Spielregeln", "Ground rules")}</Text>
+        <View style={[s.row, { flexWrap: "wrap", marginBottom: plan.notes.length ? 12 : 0 }]}>
+          {ruleItems.map((r, i) => (
+            <View key={i} style={[s.rule, i % 2 === 0 ? { marginRight: "4%" } : {}]}>
+              <Text style={[s.bold, { color: ORANGE, width: 14 }]}>{i + 1}</Text>
+              <Text style={{ flex: 1, fontSize: 8.5 }}>{r}</Text>
+            </View>
+          ))}
         </View>
 
         {plan.notes.length > 0 && (
-          <>
-            <Text style={s.h2}>{c.notesTitle}</Text>
+          <View style={s.noteBox}>
+            <Text style={[s.bold, { marginBottom: 3 }]}>{c.notesTitle}</Text>
             <Bullets items={plan.notes} />
-          </>
+          </View>
         )}
         <Footer />
       </Page>
