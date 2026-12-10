@@ -241,8 +241,8 @@ function stridesDeload(c: Ctx, trail: boolean): Workout {
   return {
     title: c.t("Locker mit Steigerungen", "Easy run with strides"),
     detail: c.t(
-      `${min} min locker (RPE 3)${trail ? " auf Trail" : ""}, am Ende 6 × 20 s Steigerungen, dazwischen voll erholen.`,
-      `${min} min easy (RPE 3)${trail ? " on trail" : ""}, finish with 6 × 20 s strides, full recovery between.`,
+      `${min} min locker (RPE 3)${trail ? " auf Trail" : ""}, am Ende 6 × 20 s Steigerungen: langsam schneller werden bis fast zum Sprint, dazwischen gehen, bis du erholt bist.`,
+      `${min} min easy (RPE 3)${trail ? " on trail" : ""}, then 6 × 20 s strides: speed up gradually to almost a sprint, walk between until recovered.`,
     ),
     minutes: min + 4,
   }
@@ -257,7 +257,7 @@ function baseWorkout(c: Ctx, idx: number): Workout {
     const on = c.L === 0 ? c.t("30 s", "30 s") : "1 min"
     const off = c.L === 0 ? c.t("90 s locker traben oder gehen", "90 s easy jog or walk") : c.t("1 min locker traben", "1 min easy jog")
     return {
-      title: c.t("Fahrtspiel", "Fartlek"),
+      title: c.t("Fahrtspiel (Tempowechsel)", "Fartlek (speed play)"),
       detail: c.t(
         `${reps} × ${on} zügig (RPE 7), danach ${off}. ${w.text}`,
         `${reps} × ${on} brisk (RPE 7), then ${off}. ${w.text}`,
@@ -277,8 +277,8 @@ function baseWorkout(c: Ctx, idx: number): Workout {
             `${run} min easy, then ${reps} × 10 s sprint up a steep hill, walk 2 min to recover. Short and fast, no fatigue.`,
           )
         : c.t(
-            `${run} min locker, danach ${reps} × 20 s Steigerung bis fast maximal, 2 min gehen zur Erholung.`,
-            `${run} min easy, then ${reps} × 20 s strides building to near max, walk 2 min to recover.`,
+            `${run} min locker, danach ${reps} × 20 s Steigerung: langsam schneller werden bis fast zum Sprint, 2 min gehen zur Erholung.`,
+            `${run} min easy, then ${reps} × 20 s strides: speed up gradually to almost a sprint, walk 2 min to recover.`,
           ),
       minutes: run + reps * 2,
     }
@@ -287,8 +287,8 @@ function baseWorkout(c: Ctx, idx: number): Workout {
   return {
     title: c.t("Tempo", "Tempo"),
     detail: c.t(
-      `3 × ${len} min im Tempo-Bereich (RPE 6-7, nur noch kurze Sätze möglich), 2 min locker traben. ${w.text}`,
-      `3 × ${len} min at tempo effort (RPE 6-7, short sentences only), 2 min easy jog. ${w.text}`,
+      `3 × ${len} min zügig (RPE 6-7, nur noch kurze Sätze möglich), dazwischen 2 min locker traben. ${w.text}`,
+      `3 × ${len} min comfortably hard (RPE 6-7, short sentences only), 2 min easy jog between. ${w.text}`,
     ),
     minutes: 3 * len + 4 + w.wu + w.cd,
   }
@@ -317,7 +317,7 @@ function buildWorkout(c: Ctx, idx: number): Workout {
     return {
       title: c.t("Intervalle", "Intervals"),
       detail: c.t(
-        `${reps} × ${dur} min hart (RPE 8-9, nur einzelne Wörter möglich), ${pause} min locker traben. ${w.text}`,
+        `${reps} × ${dur} min hart (RPE 8-9, nur einzelne Wörter möglich), dazwischen ${pause} min locker traben. ${w.text}`,
         `${reps} × ${dur} min hard (RPE 8-9, single words only), ${pause} min easy jog. ${w.text}`,
       ),
       minutes: reps * (dur + pause) + w.wu + w.cd,
@@ -328,8 +328,8 @@ function buildWorkout(c: Ctx, idx: number): Workout {
   return {
     title: c.t("Schwelle", "Threshold"),
     detail: c.t(
-      `${reps} × ${len} min an der Schwelle (RPE 7), 2 min locker traben. Kontrolliert, nicht auf Anschlag. ${w.text}`,
-      `${reps} × ${len} min at threshold (RPE 7), 2 min easy jog. Controlled, not all-out. ${w.text}`,
+      `${reps} × ${len} min an der Schwelle (RPE 7: so schnell, wie du etwa eine Stunde durchhalten könntest), dazwischen 2 min locker traben. Kontrolliert, nicht am Limit. ${w.text}`,
+      `${reps} × ${len} min at threshold (RPE 7: the pace you could hold for about an hour), 2 min easy jog between. Controlled, not all-out. ${w.text}`,
     ),
     minutes: reps * (len + 2) + w.wu + w.cd,
   }
@@ -382,7 +382,7 @@ function specificWorkout(c: Ctx, idx: number): Workout {
 function secondQuality(c: Ctx, phase: Phase): Workout {
   if (phase === "build")
     return {
-      title: c.t("Hügeliger Lauf", "Rolling run"),
+      title: c.t("Hügeliger Lauf", "Hilly run"),
       detail: c.t(
         "50 min im welligen Gelände, die Anstiege zügig (RPE 6), sonst locker.",
         "50 min on rolling terrain, push the climbs (RPE 6), easy otherwise.",
@@ -392,7 +392,7 @@ function secondQuality(c: Ctx, phase: Phase): Workout {
   return {
     title: c.t("Trail mit Power Hiking", "Trail with power hiking"),
     detail: c.t(
-      "60 min auf Trail. Steile Anstiege zügig gehen (Hände auf die Oberschenkel, RPE 5-6), flach und bergab locker laufen.",
+      "60 min auf Trail. Steile Anstiege zügig gehen (Power Hiking: kräftige Schritte, Hände auf die Oberschenkel, RPE 5-6), flach und bergab locker laufen.",
       "60 min on trail. Power hike the steep climbs (hands on thighs, RPE 5-6), run easy on the flats and downhills.",
     ),
     minutes: 60,
@@ -402,7 +402,7 @@ function secondQuality(c: Ctx, phase: Phase): Workout {
 function easyRun(c: Ctx, min: number, phase: Phase): Workout {
   const trail = phase === "specific" && c.terrain !== "flat"
   return {
-    title: c.t("Grundlage", "Easy run"),
+    title: c.t("Lockerer Lauf", "Easy run"),
     detail: c.t(
       `${min} min locker (RPE 3-4)${trail ? ", gern auf Trail" : ""}.`,
       `${min} min easy (RPE 3-4)${trail ? ", ideally on trail" : ""}.`,
@@ -437,13 +437,13 @@ function longRun(c: Ctx, min: number, phase: Phase): Workout {
   const fuel =
     min >= 90
       ? c.t(
-          " Verpflegung üben: 30-60 g Kohlenhydrate pro Stunde.",
-          " Practise fuelling: 30-60 g of carbs per hour.",
+          " Verpflegung üben: 30-60 g Kohlenhydrate pro Stunde, z. B. Gels, Riegel oder Iso-Getränk.",
+          " Practise fuelling: 30-60 g of carbs per hour, e.g. gels, bars or sports drink.",
         )
       : ""
   let where = ""
   if (phase === "base") where = c.t(" Flach oder hügelig.", " Flat or rolling.")
-  if (phase === "build") where = c.t(" Hügelig, steile Stücke gehen.", " Rolling terrain, walk the steep bits.")
+  if (phase === "build") where = c.t(" Im hügeligen Gelände, steile Stücke gehen.", " On rolling terrain, walk the steep sections.")
   if (phase === "specific" || phase === "taper") {
     where =
       hm > 0
@@ -490,18 +490,18 @@ function strengthPrograms(c: Ctx, phase: Phase, level: StrengthLevel): StrengthP
   if (phase === "base")
     return {
       A: [
-        novice ? t("Kniebeuge mit Körpergewicht 3 × 12", "Bodyweight squat 3 × 12") : t("Goblet Squat 3 × 10", "Goblet squat 3 × 10"),
-        novice ? t("Hip Bridge 3 × 12", "Glute bridge 3 × 12") : t("Rumänisches Kreuzheben (Kurzhantel) 3 × 10", "Romanian deadlift (dumbbells) 3 × 10"),
-        t("Split Squat 3 × 8 pro Seite", "Split squat 3 × 8 per side"),
+        novice ? t("Kniebeuge mit Körpergewicht 3 × 12", "Bodyweight squat 3 × 12") : t("Goblet Squat (Kniebeuge, Kurzhantel vor der Brust) 3 × 10", "Goblet squat 3 × 10"),
+        novice ? t("Beckenheben (Hip Bridge) 3 × 12", "Glute bridge 3 × 12") : t("Rumänisches Kreuzheben (Kurzhantel) 3 × 10", "Romanian deadlift (dumbbells) 3 × 10"),
+        t("Split Squat (Ausfallschritt auf der Stelle) 3 × 8 pro Seite", "Split squat 3 × 8 per side"),
         t("Wadenheben, Knie gestreckt, 3 × 15", "Calf raise, straight knee, 3 × 15"),
         t("Seitstütz 3 × 30 s pro Seite", "Side plank 3 × 30 s per side"),
       ],
       B: [
         t("Step-up auf Bank 3 × 8 pro Seite", "Step-up onto bench 3 × 8 per side"),
         t("Einbeiniges Kreuzheben 3 × 8 pro Seite", "Single-leg deadlift 3 × 8 per side"),
-        t("Step-down, 3 s absenken, 3 × 8 pro Seite", "Step-down, 3 s lowering, 3 × 8 per side"),
+        t("Step-down (langsam von einer Stufe absteigen, 3 s) 3 × 8 pro Seite", "Step-down (lower slowly off a step, 3 s) 3 × 8 per side"),
         t("Wadenheben, Knie gebeugt, 3 × 15", "Calf raise, bent knee, 3 × 15"),
-        t("Dead Bug 3 × 10", "Dead bug 3 × 10"),
+        t("Dead Bug (Rückenlage, Arm und Bein gegengleich strecken) 3 × 10", "Dead bug 3 × 10"),
       ],
     }
   if (phase === "build")
@@ -509,32 +509,32 @@ function strengthPrograms(c: Ctx, phase: Phase, level: StrengthLevel): StrengthP
       A: [
         novice
           ? t("Goblet Squat 3 × 8, schwerer werdend", "Goblet squat 3 × 8, getting heavier")
-          : t("Kniebeuge mit Langhantel 4 × 5 (schwer, 2 Wdh. Reserve)", "Barbell back squat 4 × 5 (heavy, 2 reps in reserve)"),
-        t("Bulgarian Split Squat 3 × 6 pro Seite, mit Gewicht", "Bulgarian split squat 3 × 6 per side, weighted"),
+          : t("Kniebeuge mit Langhantel 4 × 5 (schwer, 2 Wiederholungen in Reserve)", "Barbell back squat 4 × 5 (heavy, 2 reps in reserve)"),
+        t("Bulgarian Split Squat (hinterer Fuß auf der Bank) 3 × 6 pro Seite, mit Gewicht", "Bulgarian split squat 3 × 6 per side, weighted"),
         t("Einbeiniges Wadenheben mit Gewicht 3 × 8", "Single-leg calf raise, weighted, 3 × 8"),
-        t("Pogo Jumps 3 × 20 Bodenkontakte", "Pogo jumps 3 × 20 contacts"),
+        t("Pogo Jumps (kleine, schnelle Sprünge aus dem Sprunggelenk) 3 × 20", "Pogo jumps (small, quick ankle hops) 3 × 20"),
       ],
       B: [
         novice
           ? t("Rumänisches Kreuzheben 3 × 8, schwerer werdend", "Romanian deadlift 3 × 8, getting heavier")
-          : t("Kreuzheben (Trap Bar) 4 × 5 (schwer, 2 Wdh. Reserve)", "Trap bar deadlift 4 × 5 (heavy, 2 reps in reserve)"),
+          : t("Kreuzheben mit Trap Bar 4 × 5 (schwer, 2 Wiederholungen in Reserve)", "Trap bar deadlift 4 × 5 (heavy, 2 reps in reserve)"),
         t("Step-up mit Gewicht 3 × 6 pro Seite", "Weighted step-up 3 × 6 per side"),
-        t("Box Jumps 3 × 5, sanft landen", "Box jumps 3 × 5, land softly"),
-        t("Copenhagen Plank 3 × 20 s pro Seite", "Copenhagen plank 3 × 20 s per side"),
+        t("Box Jumps (Sprung auf eine Kiste) 3 × 5, leise landen", "Box jumps 3 × 5, land softly"),
+        t("Copenhagen Plank (Seitstütz, oberes Bein auf der Bank) 3 × 20 s pro Seite", "Copenhagen plank 3 × 20 s per side"),
       ],
     }
   if (phase === "specific")
     return {
       A: [
         novice ? t("Goblet Squat 3 × 6, schwer", "Goblet squat 3 × 6, heavy") : t("Kniebeuge 3 × 4 (schwer)", "Back squat 3 × 4 (heavy)"),
-        t("Step-down, 4 s absenken, 3 × 8 pro Seite", "Step-down, 4 s lowering, 3 × 8 per side"),
+        t("Step-down (langsam von einer Stufe absteigen, 4 s) 3 × 8 pro Seite", "Step-down (lower slowly off a step, 4 s) 3 × 8 per side"),
         t("Einbeiniges Wadenheben mit Gewicht 3 × 8", "Single-leg calf raise, weighted, 3 × 8"),
-        t("Sprungläufe bergauf 4 × 20 m", "Uphill bounding 4 × 20 m"),
+        t("Sprungläufe bergauf (lange, federnde Schritte) 4 × 20 m", "Uphill bounding (long, springy strides) 4 × 20 m"),
       ],
       B: [
         t("Einbeiniges Kreuzheben mit Gewicht 3 × 6 pro Seite", "Weighted single-leg deadlift 3 × 6 per side"),
-        t("Bulgarian Split Squat 2 × 6 pro Seite", "Bulgarian split squat 2 × 6 per side"),
-        t("Nordic Hamstring Curl (mit Hilfe) 3 × 4", "Assisted Nordic hamstring curl 3 × 4"),
+        t("Bulgarian Split Squat (hinterer Fuß auf der Bank) 2 × 6 pro Seite", "Bulgarian split squat 2 × 6 per side"),
+        t("Nordic Hamstring Curl (aus dem Knien langsam nach vorne absenken, mit Hilfe) 3 × 4", "Assisted Nordic hamstring curl 3 × 4"),
         t("Seitstütz 3 × 40 s pro Seite", "Side plank 3 × 40 s per side"),
       ],
     }
@@ -709,7 +709,7 @@ export function generatePlan(input: PlanInput): TrainingPlan {
       title: t("Mountaincamp", "Mountaincamp"),
       detail: t(
         "18. bis 22. August in Hochkrimml. Die Captains teilen die Gruppen nach Tempo ein. Wähle am ersten Tag lieber die ruhigere Gruppe.",
-        "18 to 22 August in Hochkrimml. The Captains split the groups by pace. On day one, pick the calmer group.",
+        "18 to 22 August in Hochkrimml. The Captains sort the groups by pace. On day one, choose the slower group.",
       ),
       minutes: 0,
     },
@@ -730,16 +730,16 @@ export function generatePlan(input: PlanInput): TrainingPlan {
       "Build volume slowly, almost everything easy. Add fartlek, short hill sprints and some tempo. In the gym you lay the foundation.",
     ),
     build: t(
-      "Weniger mittelhart, dafür einmal pro Woche richtig hart. Bergintervalle und Intervalle heben deine Sauerstoffaufnahme. Kraft wird schwer, dazu kommen Sprünge.",
-      "Less moderate work, one properly hard session per week instead. Hill intervals and intervals raise your aerobic ceiling. Strength gets heavy, jumps are added.",
+      "Weniger mittlere Belastung, dafür einmal pro Woche eine richtig harte Einheit. Bergintervalle und Intervalle verbessern deine maximale Sauerstoffaufnahme. Im Kraftraum wird es schwerer, dazu kommen Sprünge.",
+      "Less moderate running, one properly hard session per week instead. Hill intervals and intervals improve your maximum oxygen uptake. Strength work gets heavier and jumps are added.",
     ),
     specific: t(
-      "Training wie im Camp: lange Anstiege, Bergab-Training und zwei lange Tage am Stück. Kraft wird gehalten, mit Fokus auf das Bremsen bergab.",
-      "Train like the camp: long climbs, downhill work and two long days in a row. Strength is maintained, with a focus on braking downhill.",
+      "Training wie im Camp: lange Anstiege, Bergab-Training und zwei lange Tage am Stück. Die Kraft hältst du, der Schwerpunkt liegt auf dem Abbremsen bergab.",
+      "Train like the camp: long climbs, downhill work and two long days in a row. You maintain your strength, with a focus on braking on descents.",
     ),
     taper: t(
-      "Umfang runter, ein kurzer zügiger Reiz bleibt. Du kommst frisch an.",
-      "Volume down, one short brisk session stays. You arrive fresh.",
+      "Weniger Umfang, aber eine kurze zügige Einheit bleibt. So kommst du erholt an.",
+      "Less volume, but one short brisk session stays. That way you arrive rested.",
     ),
     camp: t("Ankommen, laufen, genießen.", "Arrive, run, enjoy."),
   }
@@ -769,8 +769,8 @@ export function generatePlan(input: PlanInput): TrainingPlan {
   if (runDays < input.runDays)
     notes.push(
       t(
-        `Du hast ${input.runDays} Lauftage angegeben. Bei deinem aktuellen Umfang planen wir mit ${runDays}. Mehr Tage bringen erst etwas, wenn der Umfang gewachsen ist. An freien Tagen gehen Radfahren, Wandern oder Schwimmen.`,
-        `You chose ${input.runDays} running days. At your current volume we plan with ${runDays}. More days only pay off once your volume has grown. On free days, cycling, hiking or swimming work well.`,
+        `Du hast ${input.runDays} Lauftage angegeben. Bei deinem aktuellen Umfang planen wir mit ${runDays}. Mehr Tage bringen erst etwas, wenn der Umfang gewachsen ist. An den übrigen Tagen passen Radfahren, Wandern oder Schwimmen.`,
+        `You chose ${input.runDays} running days. At your current volume we plan with ${runDays}. More days only pay off once your volume has grown. On the other days, cycling, hiking or swimming are good options.`,
       ),
     )
   if (goal === "long" && L <= 1 && longestLongRun >= G.longMin * 0.85)
@@ -790,7 +790,7 @@ export function generatePlan(input: PlanInput): TrainingPlan {
   if (L === 0)
     notes.push(
       t(
-        "Gehpausen sind Teil des Trainings. Wenn die Anstrengung über RPE 4 steigt, geh eine Minute.",
+        "Gehpausen gehören zum Training. Wenn die Anstrengung über RPE 4 steigt, geh eine Minute.",
         "Walk breaks are part of the training. When effort rises above RPE 4, walk for a minute.",
       ),
     )
@@ -812,8 +812,8 @@ export function generatePlan(input: PlanInput): TrainingPlan {
   if (input.strength === "none")
     notes.push(
       t(
-        "Neu im Kraftraum: Technik vor Gewicht. Wähle die Last so, dass 2-3 Wiederholungen in Reserve bleiben. Schwere Lasten erst, wenn die Bewegung sitzt.",
-        "New to the gym: technique before load. Pick weights that leave 2-3 reps in reserve. Go heavy only once the movement is solid.",
+        "Neu im Kraftraum: Technik vor Gewicht. Wähle das Gewicht so, dass du noch 2-3 Wiederholungen mehr schaffen würdest. Schwer wird es erst, wenn die Bewegung sitzt.",
+        "New to the gym: technique before load. Pick a weight that leaves 2-3 more reps in the tank. Go heavy only once the movement feels solid.",
       ),
     )
 
