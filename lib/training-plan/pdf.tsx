@@ -163,26 +163,26 @@ export function PlanDocument({ plan }: { plan: TrainingPlan }) {
 
   const phaseShort: Record<string, string> = {
     base: t("Umfang aufbauen, fast alles locker", "Build volume, almost all easy"),
-    build: t("Bergintervalle, Kraft wird schwer", "Hill intervals, heavier strength"),
+    build: t("Bergintervalle, schwereres Krafttraining", "Hill intervals, heavier strength work"),
     specific: t("Lange Anstiege, bergab, 2 lange Tage", "Long climbs, downhill, 2 long days"),
-    taper: t("Weniger Umfang, frisch werden", "Less volume, get fresh"),
+    taper: t("Weniger Umfang, erholt ankommen", "Less volume, arrive rested"),
     camp: t("Ankommen und laufen", "Arrive and run"),
   }
 
   const rpeScale = [
     { k: "RPE 2-3", name: t("Regeneration", "Recovery"), talk: t("Sehr locker", "Very easy"), bg: DUST, fg: BLACK },
-    { k: "RPE 3-4", name: t("Grundlage", "Easy"), talk: t("Ganze Sätze sprechen", "Full sentences"), bg: "#FFD9C9", fg: BLACK },
+    { k: "RPE 3-4", name: t("Locker", "Easy"), talk: t("Ganze Sätze möglich", "Full sentences"), bg: "#FFD9C9", fg: BLACK },
     { k: "RPE 6-7", name: t("Tempo, Schwelle", "Tempo, threshold"), talk: t("Nur kurze Sätze", "Short sentences only"), bg: ORANGE, fg: "#FFFFFF" },
     { k: "RPE 8-9", name: t("Intervalle", "Intervals"), talk: t("Nur einzelne Wörter", "Single words only"), bg: BLACK, fg: "#FFFFFF" },
   ]
 
   const ruleItems = [
-    t("Tage tauschen ist okay. Zwischen zwei harten Tagen liegt ein lockerer oder freier Tag.", "Swapping days is fine. Keep an easy or rest day between two hard days."),
-    t("Eine Woche war zu viel? Wiederhole sie, statt weiterzumachen.", "A week was too much? Repeat it instead of moving on."),
-    t("Krank oder Schmerzen über 3 von 10, die beim Laufen stärker werden: Pause.", "Ill, or pain above 3 out of 10 that gets worse while running: stop."),
-    t("Wochenumfang ist reine Laufzeit. Kraft kommt dazu.", "Weekly volume is running time only. Strength comes on top."),
-    t("Kraft A und B stehen am Anfang jeder Phase. Am besten am Tag der harten Einheit.", "Strength A and B are listed at the start of each phase. Ideally on hard-session days."),
-    t("Erledigte Einheiten rechts im Kästchen abhaken.", "Tick off finished sessions in the box on the right."),
+    t("Du kannst Tage tauschen. Zwischen zwei harten Tagen liegt ein lockerer oder freier Tag.", "You can swap days. Keep an easy or rest day between two hard days."),
+    t("War eine Woche zu viel? Dann wiederhole sie.", "Was a week too much? Repeat it."),
+    t("Bei Krankheit oder Schmerzen über 3 von 10, die beim Laufen stärker werden: Pause.", "Ill, or pain above 3 out of 10 that gets worse while running: take a break."),
+    t("Der Wochenumfang ist reine Laufzeit. Krafttraining kommt dazu.", "Weekly volume is running time only. Strength comes on top."),
+    t("Die Übungen für Kraft A und B stehen am Anfang jeder Phase. Am besten am Tag der harten Laufeinheit.", "Strength A and B are listed at the start of each phase. Ideally on the day of your hard run."),
+    t("Erledigte Einheiten im Kästchen rechts abhaken.", "Tick off finished sessions in the box on the right."),
   ]
 
   const Footer = () => (
@@ -208,8 +208,8 @@ export function PlanDocument({ plan }: { plan: TrainingPlan }) {
         <Text style={{ fontSize: 10.5, marginBottom: 12 }}>
           <Text style={s.bold}>{c.hi(name || (lang === "en" ? "there" : "du"))} </Text>
           {t(
-            "Dein Plan bringt dich Woche für Woche gesund ans Ziel. Hier steht alles, was du zum Start wissen musst.",
-            "Your plan gets you to your goal week by week, healthy. This page has everything you need to start.",
+            "Dein Plan bringt dich Woche für Woche gesund ans Ziel. Auf dieser Seite steht alles, was du für den Start wissen musst.",
+            "Your plan gets you to your goal safely, week by week. This page has everything you need to get started.",
           )}
         </Text>
 
@@ -259,8 +259,8 @@ export function PlanDocument({ plan }: { plan: TrainingPlan }) {
         </View>
         <Text style={[s.muted, { fontSize: 8, marginBottom: 18 }]}>
           {t(
-            "RPE = gefühlte Anstrengung von 1 bis 10. Auf Trail besser als Pace, weil Steigung und Untergrund das Tempo ständig ändern. Etwa 80 % deines Trainings sind Grundlage.",
-            "RPE = perceived effort from 1 to 10. Better than pace on trail, because gradient and terrain keep changing your speed. About 80 % of your training is easy.",
+            "RPE = gefühlte Anstrengung auf einer Skala von 1 bis 10. Auf Trails besser als ein Tempo pro Kilometer, weil Steigung und Untergrund dein Tempo ständig verändern. Etwa 80 % deines Trainings sind locker.",
+            "RPE = perceived effort on a scale of 1 to 10. Better than pace on trails, because gradient and terrain keep changing your speed. About 80 % of your training is easy.",
           )}
         </Text>
 
